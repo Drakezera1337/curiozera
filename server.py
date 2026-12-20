@@ -1,0 +1,691 @@
+"""
+Curiozera - servidor local (PC).
+
+Todo dia gera o video de curiosidade de games da Gamezera, avisa o celular (Web Push)
+para aprovar e, aprovado, publica como Reels no Instagram (@gamezeraofc) no horario marcado.
+
+  pauta/fila.json  -> curiosidades na ordem (o Claude escreve a pauta do mes)
+  video/gerar.py   -> monta o video (HyperFrames + trilha sintetizada)
+  GitHub Pages     -> app do celular + video publico (o Instagram baixa o video de um link)
+  Gist secreto     -> curiozera.json (PC -> celular), decisoes.json e push.json (celular -> PC)
+
+Rode:  python server.py   (pywebpush em .vendor/, chave privada em push_vapid.pem, segredos em dados.json)
+"""
+import base64
+import json
+import os
+import sys
+import threading
+import time
+import traceback
+import urllib.error
+import urllib.parse
+import urllib.request
+from datetime import datetime, timedelta
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+
+PORT = int(os.environ.get("CURIOZERA_PORT", "8813"))
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DADOS = os.path.join(BASE_DIR, "dados.json")
+FILA = os.path.join(BASE_DIR, "pauta", "fila.json")
+PUSH_PEM = os.path.join(BASE_DIR, "push_vapid.pem")
+PUSH_CONTATO = "mailto:276884055+Drakezera1337@users.noreply.github.com"
+SITE_PUBLICO = "https://drakezera1337.github.io/curiozera/"
+REPO = "Drakezera1337/curiozera"
+GIST_API = "https://api.github.com/gists"
+GIST_DESCRICAO = "Curiozera - curiosidade do dia"
+IG_API = "https://graph.instagram.com/v23.0"
+
+HORA_GERAR = "08:00"        # gera o video do dia a partir deste horario
+HORA_LEMBRETE = "11:30"     # ainda sem resposta: lembra no celular
+HORA_POSTAR = "12:00"       # aprovado: publica a partir deste horario
+HORA_LIMITE = "22:00"       # depois disso nao gera nem publica o do dia
+DIAS_GUARDAR_VIDEO = 3      # apaga do GitHub os videos postados ha mais dias que isso
+
+sys.path.insert(0, os.path.join(BASE_DIR, "video"))
+_lock = threading.RLock()
+_acordar = threading.Event()
+_webpush = None
+
+
+# ---------------------------------------------------------------- dados locais (fora do git)
+def ler_dados():
+    try:
+        with open(DADOS, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+def gravar_dados(d):
+    tmp = DADOS + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(d, f, ensure_ascii=False, indent=1)
+    os.replace(tmp, DADOS)
+
+
+def mudar(fn):
+    with _lock:
+        d = ler_dados()
+        r = fn(d)
+        gravar_dados(d)
+        return r
+
+
+def hoje():
+    return datetime.now().strftime("%Y-%m-%d")
+
+
+def agora_hm():
+    return datetime.now().strftime("%H:%M")
+
+
+def ler_fila():
+    with open(FILA, encoding="utf-8") as f:
+        return json.load(f)["itens"]
+
+
+def proximo_item(d, evitar=()):
+    usados = set(d.get("usados", [])) | set(evitar)
+    for it in ler_fila():
+        if it["id"] not in usados:
+            return it
+    return None
+
+
+def restantes(d):
+    usados = set(d.get("usados", []))
+    return sum(1 for it in ler_fila() if it["id"] not in usados)
+
+
+def sem_marca(t):
+    return (t or "").replace("*", "")
+
+
+def legenda(item):
+    linhas = [f"🎮 {sem_marca(item['gancho'])}", ""]
+    for f in item["fatos"]:
+        linhas.append(f"▪️ {sem_marca(f['destaque'])}: {sem_marca(f['texto'])}")
+    linhas += ["", f"💬 {sem_marca(item['pergunta'])}", "",
+               "Siga a @gamezeraofc: uma curiosidade de games por dia!",
+               "📍 Games e consoles em Campos dos Goytacazes",
+               "📲 WhatsApp (22) 99608-4127", ""]
+    if item.get("fonte"):
+        linhas.append(f"Fonte: {item['fonte']}")
+    linhas.append("")
+    linhas.append(f"#gamezera #curiosidadesgames #games #gamer #videogame {item.get('tags', '')}".strip())
+    return "\n".join(linhas)
+
+
+# ---------------------------------------------------------------- GitHub (Gist + repositorio publico)
+def github(url, token, method="GET", corpo=None):
+    req = urllib.request.Request(
+        url, method=method, data=json.dumps(corpo).encode() if corpo is not None else None,
+        headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json",
+                 "Content-Type": "application/json", "User-Agent": "Curiozera"})
+    with urllib.request.urlopen(req, timeout=120) as res:
+        txt = res.read()
+        return json.loads(txt) if txt else {}
+
+
+def token_gh():
+    return ler_dados().get("github_token")
+
+
+def gist_request(method="GET", corpo=None):
+    d = ler_dados()
+    return github(f"{GIST_API}/{d['gist_id']}", d["github_token"], method, corpo)
+
+
+def conectar_github(token):
+    """Confere o token, acha/cria o Gist secreto e confere o repositorio do site."""
+    lista = github(f"{GIST_API}?per_page=100", token)
+    existente = next((g for g in lista if g.get("description") == GIST_DESCRICAO), None)
+    if existente:
+        gid = existente["id"]
+    else:
+        gid = github(GIST_API, token, "POST", {
+            "description": GIST_DESCRICAO, "public": False,
+            "files": {"curiozera.json": {"content": "{}"}, "push.json": {"content": "[]"},
+                      "decisoes.json": {"content": "{}"}}})["id"]
+    try:
+        github(f"https://api.github.com/repos/{REPO}", token)
+        repo_ok = True
+    except urllib.error.HTTPError:
+        repo_ok = False
+
+    def f(d):
+        d["github_token"] = token
+        d["gist_id"] = gid
+    mudar(f)
+    _acordar.set()
+    return gid, repo_ok
+
+
+def json_do_arquivo(arquivos, nome, padrao):
+    arq = arquivos.get(nome)
+    if not arq:
+        return padrao
+    conteudo = arq.get("content") or ""
+    if arq.get("truncated") and arq.get("raw_url"):
+        with urllib.request.urlopen(arq["raw_url"], timeout=30) as r:
+            conteudo = r.read().decode("utf-8")
+    try:
+        return json.loads(conteudo) if conteudo else padrao
+    except ValueError:
+        return padrao
+
+
+def subir_video(caminho, nome):
+    """Sobe videos/<nome>.mp4 no repositorio do site (GitHub Pages) e devolve o link publico."""
+    token = token_gh()
+    with open(caminho, "rb") as f:
+        b64 = base64.b64encode(f.read()).decode()
+    url = f"https://api.github.com/repos/{REPO}/contents/videos/{nome}.mp4"
+    corpo = {"message": f"video {nome}", "content": b64}
+    try:
+        atual = github(url, token)
+        corpo["sha"] = atual["sha"]
+    except urllib.error.HTTPError:
+        pass
+    github(url, token, "PUT", corpo)
+    return f"{SITE_PUBLICO}videos/{nome}.mp4"
+
+
+def apagar_video(nome):
+    token = token_gh()
+    url = f"https://api.github.com/repos/{REPO}/contents/videos/{nome}.mp4"
+    try:
+        atual = github(url, token)
+        github(url, token, "DELETE", {"message": f"apaga video {nome}", "sha": atual["sha"]})
+    except urllib.error.HTTPError as exc:
+        if exc.code != 404:
+            raise
+
+
+def link_no_ar(url, espera_max=600):
+    """O GitHub Pages demora um pouco para publicar: espera o link responder."""
+    fim = time.time() + espera_max
+    while time.time() < fim:
+        try:
+            req = urllib.request.Request(url + f"?t={int(time.time())}", method="HEAD",
+                                         headers={"User-Agent": "Curiozera"})
+            with urllib.request.urlopen(req, timeout=30) as r:
+                if r.status == 200:
+                    return True
+        except (urllib.error.URLError, OSError):
+            pass
+        time.sleep(15)
+    return False
+
+
+# ---------------------------------------------------------------- Web Push
+def carregar_webpush():
+    global _webpush
+    if _webpush is None:
+        vendor = os.path.join(BASE_DIR, ".vendor")
+        if vendor not in sys.path:
+            sys.path.insert(0, vendor)
+        try:
+            from pywebpush import WebPushException, webpush
+            _webpush = (webpush, WebPushException)
+        except ImportError as exc:
+            print(f"[push] desligado: pywebpush nao encontrado em .vendor ({exc})")
+            _webpush = False
+    return _webpush or None
+
+
+def enviar_push(payload, inscricoes=None):
+    lib = carregar_webpush()
+    d = ler_dados()
+    if inscricoes is None:
+        inscricoes = list(d.get("push_celulares", [])) + list(d.get("push_pc", []))
+    if not lib or not inscricoes or not os.path.exists(PUSH_PEM):
+        return 0
+    webpush, WebPushException = lib
+    mortos, ok = [], 0
+    for insc in inscricoes:
+        try:
+            webpush(subscription_info={"endpoint": insc["endpoint"], "keys": insc["keys"]},
+                    data=json.dumps(payload, ensure_ascii=False), vapid_private_key=PUSH_PEM,
+                    vapid_claims={"sub": PUSH_CONTATO}, ttl=6 * 3600, timeout=15,
+                    headers={"Urgency": "high"})
+            ok += 1
+        except WebPushException as exc:
+            if getattr(exc.response, "status_code", None) in (404, 410):
+                mortos.append(insc["endpoint"])
+            print(f"[push] {insc.get('aparelho', '?')}: {exc}")
+        except (KeyError, TypeError) as exc:
+            print(f"[push] inscricao invalida: {exc}")
+    if mortos:
+        def f(dd):
+            dd["push_pc"] = [i for i in dd.get("push_pc", []) if i["endpoint"] not in mortos]
+            dd["push_celulares"] = [i for i in dd.get("push_celulares", []) if i["endpoint"] not in mortos]
+            return dd["push_celulares"]
+        vivos = mudar(f)
+        if ler_dados().get("gist_id"):
+            try:
+                gist_request("PATCH", {"files": {"push.json": {"content": json.dumps(vivos, indent=1)}}})
+            except Exception as exc:  # noqa: BLE001
+                print(f"[push] nao consegui limpar push.json: {exc}")
+    return ok
+
+
+def avisar(titulo, corpo, tag="curiozera", acoes=False, data=None):
+    payload = {"title": titulo, "body": corpo, "tag": tag, "acoes": acoes, "data": data or hoje()}
+    n = enviar_push(payload)
+    print(f"[push] '{titulo}' -> {n} aparelho(s)")
+    return n
+
+
+# ---------------------------------------------------------------- Instagram (API com login do Instagram)
+def ig(caminho, params=None, method="GET"):
+    d = ler_dados()
+    params = dict(params or {})
+    params["access_token"] = d.get("ig_token", "")
+    if method == "GET":
+        req = urllib.request.Request(f"{IG_API}/{caminho}?{urllib.parse.urlencode(params)}")
+    else:
+        req = urllib.request.Request(f"{IG_API}/{caminho}", method=method,
+                                     data=urllib.parse.urlencode(params).encode())
+    try:
+        with urllib.request.urlopen(req, timeout=120) as r:
+            return json.loads(r.read())
+    except urllib.error.HTTPError as exc:
+        corpo = exc.read().decode("utf-8", "replace")
+        try:
+            msg = json.loads(corpo)["error"]["message"]
+        except (ValueError, KeyError):
+            msg = corpo[:300]
+        raise RuntimeError(f"Instagram: {msg}") from None
+
+
+def conectar_instagram(token):
+    def f(d):
+        d["ig_token"] = token.strip()
+    mudar(f)
+    eu = ig("me", {"fields": "user_id,username"})
+
+    def g(d):
+        d["ig_user_id"] = eu["user_id"]
+        d["ig_usuario"] = eu.get("username")
+        d["ig_renovado"] = time.time()
+    mudar(g)
+    return eu.get("username")
+
+
+def renovar_token_ig():
+    d = ler_dados()
+    if not d.get("ig_token") or time.time() - d.get("ig_renovado", 0) < 6 * 86400:
+        return
+    try:
+        req = urllib.request.Request("https://graph.instagram.com/refresh_access_token?" + urllib.parse.urlencode(
+            {"grant_type": "ig_refresh_token", "access_token": d["ig_token"]}))
+        with urllib.request.urlopen(req, timeout=60) as r:
+            novo = json.loads(r.read())["access_token"]
+
+        def f(dd):
+            dd["ig_token"] = novo
+            dd["ig_renovado"] = time.time()
+        mudar(f)
+        print("[ig] token renovado")
+    except Exception as exc:  # noqa: BLE001
+        print(f"[ig] nao renovou o token: {exc}")
+
+
+def publicar_reels(video_url, texto):
+    uid = ler_dados()["ig_user_id"]
+    cont = ig(f"{uid}/media", {"media_type": "REELS", "video_url": video_url, "caption": texto,
+                               "share_to_feed": "true"}, "POST")["id"]
+    for _ in range(60):  # ate 10 min processando
+        time.sleep(10)
+        st = ig(cont, {"fields": "status_code,status"})
+        if st.get("status_code") == "FINISHED":
+            break
+        if st.get("status_code") in ("ERROR", "EXPIRED"):
+            raise RuntimeError(f"Instagram recusou o video: {st.get('status')}")
+    else:
+        raise RuntimeError("Instagram demorou demais para processar o video")
+    mid = ig(f"{uid}/media_publish", {"creation_id": cont}, "POST")["id"]
+    try:
+        link = ig(mid, {"fields": "permalink"}).get("permalink")
+    except Exception:  # noqa: BLE001
+        link = None
+    return mid, link
+
+
+# ---------------------------------------------------------------- o dia
+def dia(d, data=None):
+    return d.setdefault("dias", {}).setdefault(data or hoje(), {})
+
+
+def registrar(data, **campos):
+    def f(d):
+        dia(d, data).update(campos)
+    mudar(f)
+    publicar_gist()
+
+
+def gerar_do_dia(data, evitar=()):
+    from gerar import gerar_item
+    d = ler_dados()
+    item = proximo_item(d, evitar)
+    if not item:
+        registrar(data, status="sem_pauta")
+        avisar("Curiozera: pauta acabou", "Peça ao Claude a pauta do próximo mês.", tag="pauta")
+        return
+    numero = d.get("numero", 1)
+    registrar(data, status="gerando", id=item["id"], gancho=sem_marca(item["gancho"]), numero=numero,
+              legenda=legenda(item), erro=None)
+    print(f"[dia {data}] gerando '{item['id']}' (#{numero})")
+    try:
+        mp4 = gerar_item(item, numero, data, semente=int(data.replace("-", "")))
+        registrar(data, status="subindo")
+        url = subir_video(mp4, data)
+        if not link_no_ar(url):
+            raise RuntimeError("o GitHub Pages nao publicou o video em 10 min")
+        registrar(data, status="aguardando", video=url, gerado_em=time.time())
+        avisar("🎮 Curiosidade de hoje pronta", f"#{numero} · {sem_marca(item['gancho'])}\nToque para ver e aprovar.",
+               tag=f"dia-{data}", acoes=True, data=data)
+    except Exception as exc:  # noqa: BLE001
+        traceback.print_exc()
+        registrar(data, status="erro", erro=str(exc)[:500])
+        avisar("⚠️ Curiozera: erro ao gerar", str(exc)[:150], tag="erro")
+
+
+def postar_do_dia(data):
+    d = ler_dados()
+    info = dia(d, data)
+    registrar(data, status="postando")
+    try:
+        mid, link = publicar_reels(info["video"], info["legenda"])
+
+        def f(dd):
+            di = dia(dd, data)
+            di.update(status="postado", media_id=mid, link=link, postado_em=time.time())
+            dd.setdefault("usados", []).append(di["id"])
+            dd["numero"] = dd.get("numero", 1) + 1
+        mudar(f)
+        publicar_gist()
+        avisar("✅ Postado no Instagram", info.get("gancho", ""), tag=f"dia-{data}")
+        if restantes(ler_dados()) <= 5:
+            avisar("Curiozera: pauta acabando", f"Só {restantes(ler_dados())} curiosidades na fila. Peça a próxima pauta ao Claude.",
+                   tag="pauta")
+    except Exception as exc:  # noqa: BLE001
+        traceback.print_exc()
+        registrar(data, status="erro_post", erro=str(exc)[:500])
+        avisar("⚠️ Curiozera: não postou", str(exc)[:150], tag="erro")
+
+
+def aplicar_decisao(data, acao):
+    """aprovar | pular | trocar | tentar (refaz depois de erro)."""
+    d = ler_dados()
+    info = dia(d, data)
+    st = info.get("status")
+    if acao == "aprovar" and st in ("aguardando", "erro_post"):
+        registrar(data, status="aprovado", aprovado_em=time.time())
+    elif acao == "pular" and st in ("aguardando", "aprovado", "erro", "erro_post"):
+        registrar(data, status="pulado")
+    elif acao == "trocar" and st in ("aguardando", "aprovado", "erro", "pulado"):
+        trocados = info.get("trocados", []) + ([info["id"]] if info.get("id") else [])
+        registrar(data, status="trocando", trocados=trocados)
+        threading.Thread(target=gerar_do_dia, args=(data, trocados), daemon=True).start()
+    elif acao == "tentar" and st in ("erro", "sem_pauta"):
+        registrar(data, status="trocando")
+        threading.Thread(target=gerar_do_dia, args=(data, info.get("trocados", [])), daemon=True).start()
+    else:
+        return False
+    _acordar.set()
+    return True
+
+
+def limpar_videos_velhos():
+    d = ler_dados()
+    limite = (datetime.now() - timedelta(days=DIAS_GUARDAR_VIDEO)).strftime("%Y-%m-%d")
+    for data, info in list(d.get("dias", {}).items()):
+        if data < limite and info.get("video") and not info.get("video_apagado"):
+            try:
+                apagar_video(data)
+                registrar(data, video_apagado=True)
+                local = os.path.join(BASE_DIR, "video", "saida", f"{data}.mp4")
+                if os.path.exists(local):
+                    os.remove(local)
+            except Exception as exc:  # noqa: BLE001
+                print(f"[limpeza] {data}: {exc}")
+
+
+# ---------------------------------------------------------------- Gist (celular)
+def estado_publico():
+    d = ler_dados()
+    dias = d.get("dias", {})
+    ordem = sorted(dias.keys(), reverse=True)[:14]
+    return {
+        "hoje": hoje(),
+        "dias": [{"data": k, **{c: dias[k].get(c) for c in ("status", "id", "gancho", "numero", "legenda",
+                                                            "video", "link", "erro", "video_apagado")}} for k in ordem],
+        "restantes": restantes(d),
+        "horarios": {"gerar": HORA_GERAR, "postar": HORA_POSTAR},
+        "instagram": d.get("ig_usuario"),
+        "ts": int(time.time() * 1000),
+    }
+
+
+def publicar_gist():
+    if not ler_dados().get("gist_id"):
+        return
+    try:
+        gist_request("PATCH", {"files": {"curiozera.json": {"content": json.dumps(estado_publico(), ensure_ascii=False)}}})
+    except Exception as exc:  # noqa: BLE001
+        print(f"[gist] nao publicou: {exc}")
+
+
+def ler_gist():
+    """push.json (aparelhos) e decisoes.json (aprovar/pular/trocar feitos no celular)."""
+    if not ler_dados().get("gist_id"):
+        return
+    try:
+        arquivos = gist_request()["files"]
+    except Exception as exc:  # noqa: BLE001
+        print(f"[gist] nao leu: {exc}")
+        return
+    push = json_do_arquivo(arquivos, "push.json", [])
+    if isinstance(push, list):
+        antigos = {i["endpoint"]: i for i in ler_dados().get("push_celulares", [])}
+
+        def f(d):
+            d["push_celulares"] = [i for i in push if i.get("endpoint") and i.get("keys")]
+        mudar(f)
+        for i in push:  # aparelho novo ou que pediu teste
+            ant = antigos.get(i.get("endpoint"))
+            if i.get("testeEm") and (not ant or ant.get("testeEm") != i.get("testeEm")):
+                enviar_push({"title": "🔔 Curiozera", "body": "Notificações funcionando!", "tag": "teste"}, [i])
+    dec = json_do_arquivo(arquivos, "decisoes.json", {})
+    feitas = ler_dados().get("decisoes_feitas", {})
+    for data, v in (dec or {}).items():
+        chave = f"{v.get('acao')}:{v.get('ts')}"
+        if feitas.get(data) == chave:
+            continue
+        print(f"[celular] {data}: {v.get('acao')}")
+        aplicar_decisao(data, v.get("acao"))
+
+        def g(d):
+            d.setdefault("decisoes_feitas", {})[data] = chave
+        mudar(g)
+
+
+# ---------------------------------------------------------------- laco principal
+def laco():
+    ultimo_gist = 0
+    while True:
+        try:
+            if time.time() - ultimo_gist > 25:
+                ultimo_gist = time.time()
+                ler_gist()
+            data, hm = hoje(), agora_hm()
+            d = ler_dados()
+            info = d.get("dias", {}).get(data, {})
+            st = info.get("status")
+            pronto = d.get("github_token") and d.get("ig_token") and d.get("ativo", True)
+            if pronto and not st and HORA_GERAR <= hm < HORA_LIMITE:
+                registrar(data, status="gerando")
+                threading.Thread(target=gerar_do_dia, args=(data,), daemon=True).start()
+            elif st == "aguardando" and hm >= HORA_LEMBRETE and not info.get("lembrado"):
+                registrar(data, lembrado=True)
+                avisar("⏰ Falta aprovar a curiosidade de hoje", info.get("gancho", ""), tag=f"dia-{data}",
+                       acoes=True, data=data)
+            elif st == "aprovado" and HORA_POSTAR <= hm < HORA_LIMITE:
+                postar_do_dia(data)
+            if hm == "03:00":
+                renovar_token_ig()
+                limpar_videos_velhos()
+        except Exception:  # noqa: BLE001
+            traceback.print_exc()
+        _acordar.wait(20)
+        _acordar.clear()
+
+
+# ---------------------------------------------------------------- app no PC (localhost)
+class Handler(SimpleHTTPRequestHandler):
+    def __init__(self, *a, **k):
+        super().__init__(*a, directory=BASE_DIR, **k)
+
+    def log_message(self, *a):
+        pass
+
+    def _json(self, obj, code=200):
+        corpo = json.dumps(obj, ensure_ascii=False).encode()
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", str(len(corpo)))
+        self.end_headers()
+        self.wfile.write(corpo)
+
+    def _corpo(self):
+        n = int(self.headers.get("Content-Length") or 0)
+        try:
+            return json.loads(self.rfile.read(n) or b"{}")
+        except ValueError:
+            return {}
+
+    def do_GET(self):
+        caminho = urllib.parse.urlparse(self.path).path
+        if caminho == "/api/estado":
+            d = ler_dados()
+            est = estado_publico()
+            for x in est["dias"]:  # no PC o video toca do arquivo local
+                if os.path.exists(os.path.join(BASE_DIR, "video", "saida", f"{x['data']}.mp4")):
+                    x["video_local"] = f"/video/saida/{x['data']}.mp4"
+            est["config"] = {"github": bool(d.get("github_token")), "gist": d.get("gist_id"),
+                             "instagram": d.get("ig_usuario"), "ativo": d.get("ativo", True),
+                             "push": os.path.exists(PUSH_PEM) and bool(carregar_webpush()),
+                             "aparelhos": [i.get("aparelho", "?") for i in d.get("push_celulares", [])]}
+            return self._json(est)
+        if caminho == "/api/celular":
+            d = ler_dados()
+            if not d.get("gist_id"):
+                return self._json({"erro": "Conecte o GitHub primeiro"})
+            cfg = json.dumps({"token": d["github_token"], "gistId": d["gist_id"]})
+            b64 = base64.urlsafe_b64encode(cfg.encode()).decode().rstrip("=")
+            return self._json({"url": f"{SITE_PUBLICO}#config={b64}"})
+        if caminho.startswith("/video/saida/") or caminho in ("/", "/index.html") or "." in caminho.rsplit("/", 1)[-1]:
+            if caminho.endswith((".json", ".pem", ".log", ".py", ".bat")):
+                return self.send_error(404)
+            return super().do_GET()
+        return self.send_error(404)
+
+    def do_POST(self):
+        caminho = urllib.parse.urlparse(self.path).path
+        b = self._corpo()
+        try:
+            if caminho == "/api/acao":
+                return self._json({"ok": aplicar_decisao(b.get("data") or hoje(), b.get("acao"))})
+            if caminho == "/api/github":
+                gid, repo_ok = conectar_github(b.get("token", "").strip())
+                publicar_gist()
+                return self._json({"ok": True, "gist": gid, "repo": repo_ok})
+            if caminho == "/api/instagram":
+                return self._json({"ok": True, "usuario": conectar_instagram(b.get("token", ""))})
+            if caminho == "/api/ativo":
+                def f(d):
+                    d["ativo"] = bool(b.get("ativo"))
+                mudar(f)
+                return self._json({"ok": True})
+            if caminho == "/api/gerar-agora":
+                data = hoje()
+                if ler_dados().get("dias", {}).get(data, {}).get("status"):
+                    return self._json({"ok": False, "erro": "O vídeo de hoje já existe (use Trocar)."})
+                registrar(data, status="gerando")
+                threading.Thread(target=gerar_do_dia, args=(data,), daemon=True).start()
+                return self._json({"ok": True})
+            if caminho == "/api/push-pc":
+                def f(d):
+                    lista = [i for i in d.get("push_pc", []) if i["endpoint"] not in [b.get("endpoint")] + b.get("remover", [])]
+                    lista.append({"endpoint": b["endpoint"], "keys": b["keys"], "aparelho": "PC"})
+                    d["push_pc"] = lista
+                mudar(f)
+                return self._json({"ok": True})
+            if caminho == "/api/push-teste":
+                n = enviar_push({"title": "🔔 Curiozera", "body": "Notificações funcionando!", "tag": "teste"})
+                return self._json({"ok": n > 0, "enviados": n})
+        except Exception as exc:  # noqa: BLE001
+            traceback.print_exc()
+            return self._json({"ok": False, "erro": str(exc)[:300]})
+        return self.send_error(404)
+
+
+class Servidor(ThreadingHTTPServer):
+    allow_reuse_address = sys.platform != "win32"
+    daemon_threads = True
+
+    def handle_error(self, request, client_address):
+        if isinstance(sys.exc_info()[1], (ConnectionResetError, ConnectionAbortedError, BrokenPipeError)):
+            return
+        super().handle_error(request, client_address)
+
+
+def log_sem_janela():
+    if sys.stdout is not None:
+        return
+    caminho = os.path.join(BASE_DIR, "server.log")
+    if os.path.exists(caminho) and os.path.getsize(caminho) > 2_000_000:
+        os.replace(caminho, caminho + ".1")
+    arquivo = open(caminho, "a", encoding="utf-8", buffering=1)
+    sys.stdout = sys.stderr = arquivo
+    print(f"\n--- iniciado em {time.strftime('%d/%m/%Y %H:%M:%S')} ---")
+
+
+def main():
+    log_sem_janela()
+    try:
+        server = Servidor(("127.0.0.1", PORT), Handler)
+    except OSError:
+        print(f"O Curiozera já está rodando (porta {PORT} ocupada).")
+        return
+    # dia que ficou no meio (PC desligou gerando/postando): retoma
+    def f(d):
+        for info in d.get("dias", {}).values():
+            if info.get("status") in ("gerando", "subindo", "trocando"):
+                info["status"] = "erro"
+                info["erro"] = "o PC desligou no meio da geração"
+            if info.get("status") == "postando":
+                info["status"] = "aprovado"
+    mudar(f)
+    threading.Thread(target=laco, daemon=True).start()
+    d = ler_dados()
+    print("=" * 60)
+    print(" CURIOZERA rodando!")
+    print(f"   No PC:      http://localhost:{PORT}/")
+    print(f"   Celular:    {SITE_PUBLICO}  ({'Gist conectado' if d.get('gist_id') else 'conecte o GitHub em Ajustes'})")
+    print(f"   Instagram:  {d.get('ig_usuario') or 'não conectado'}")
+    print(f"   Push:       {'pronto' if os.path.exists(PUSH_PEM) and carregar_webpush() else 'FALTA push_vapid.pem ou .vendor'}")
+    print(f"   Horários:   gera {HORA_GERAR}, lembra {HORA_LEMBRETE}, posta {HORA_POSTAR}")
+    print("=" * 60)
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+
+
+if __name__ == "__main__":
+    main()

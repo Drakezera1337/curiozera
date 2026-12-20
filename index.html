@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0E0C0A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Curiozera</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="styles.css?v=1">
+</head>
+<body>
+<header class="topo">
+  <img src="icon-192.png" alt="" class="logo">
+  <div><h1>Curiozera</h1><p id="sub">Curiosidade de games do dia · @gamezeraofc</p></div>
+</header>
+<nav class="abas">
+  <button data-aba="hoje" class="ativa">Hoje</button>
+  <button data-aba="historico">Histórico</button>
+  <button data-aba="ajustes">Ajustes</button>
+</nav>
+<main id="app"></main>
+<div id="toast" hidden></div>
+<script src="config.js?v=1"></script>
+<script src="sync.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>
