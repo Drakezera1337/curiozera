@@ -36,7 +36,8 @@ GIST_API = "https://api.github.com/gists"
 GIST_DESCRICAO = "Curiozera - curiosidade do dia"
 IG_API = "https://graph.instagram.com/v23.0"
 
-HORA_GERAR = "08:00"        # gera o video do dia a partir deste horario
+HORA_VESPERA = "21:00"      # a noite gera o video do dia seguinte
+HORA_GERAR = "08:00"        # reserva: se nao gerou na vespera, gera o do dia a partir deste horario
 HORA_LEMBRETE = "11:30"     # ainda sem resposta: lembra no celular
 HORA_POSTAR = "12:00"       # aprovado: publica a partir deste horario
 HORA_LIMITE = "22:00"       # depois disso nao gera nem publica o do dia
@@ -376,12 +377,16 @@ def registrar(data, **campos):
 def gerar_do_dia(data, evitar=()):
     from gerar import gerar_item
     d = ler_dados()
-    item = proximo_item(d, evitar)
+    # outros dias ja gerados e ainda nao postados: nao repete o tema e conta o numero
+    pend = {k: i for k, i in d.get("dias", {}).items()
+            if k != data and k >= hoje() and i.get("id")
+            and i.get("status") in ("gerando", "subindo", "aguardando", "aprovado", "postando", "trocando")}
+    item = proximo_item(d, set(evitar) | {i["id"] for i in pend.values()})
     if not item:
         registrar(data, status="sem_pauta")
         avisar("Curiozera: pauta acabou", "Peça ao Claude a pauta do próximo mês.", tag="pauta")
         return
-    numero = d.get("numero", 1)
+    numero = d.get("numero", 1) + sum(1 for k in pend if k < data)
     registrar(data, status="gerando", id=item["id"], gancho=sem_marca(item["gancho"]), numero=numero,
               legenda=legenda(item), titulo_yt=titulo_youtube(item), erro=None)
     print(f"[dia {data}] gerando '{item['id']}' (#{numero})")
@@ -392,7 +397,7 @@ def gerar_do_dia(data, evitar=()):
         if not link_no_ar(url):
             raise RuntimeError("o GitHub Pages nao publicou o video em 10 min")
         registrar(data, status="aguardando", video=url, gerado_em=time.time())
-        avisar("🎮 Curiosidade de hoje pronta", f"#{numero} · {sem_marca(item['gancho'])}\nToque para ver e aprovar.",
+        avisar("🎮 Curiosidade de " + ("hoje" if data == hoje() else "amanhã") + " pronta", f"#{numero} · {sem_marca(item['gancho'])}\nToque para ver e aprovar.",
                tag=f"dia-{data}", acoes=True, data=data)
     except Exception as exc:  # noqa: BLE001
         traceback.print_exc()
@@ -533,9 +538,14 @@ def laco():
             info = d.get("dias", {}).get(data, {})
             st = info.get("status")
             pronto = d.get("github_token") and d.get("ig_token") and d.get("ativo", True)
+            amanha = (datetime.now() + timedelta(days=1)).strftime("%Y-%m-%d")
+            st_amanha = d.get("dias", {}).get(amanha, {}).get("status")
             if pronto and not st and HORA_GERAR <= hm < HORA_LIMITE:
                 registrar(data, status="gerando")
                 threading.Thread(target=gerar_do_dia, args=(data,), daemon=True).start()
+            elif pronto and not st_amanha and hm >= HORA_VESPERA and st not in ("gerando", "subindo", "trocando"):
+                registrar(amanha, status="gerando")
+                threading.Thread(target=gerar_do_dia, args=(amanha,), daemon=True).start()
             elif st == "aguardando" and hm >= HORA_LEMBRETE and not info.get("lembrado"):
                 registrar(data, lembrado=True)
                 avisar("⏰ Falta aprovar a curiosidade de hoje", info.get("gancho", ""), tag=f"dia-{data}",
@@ -686,7 +696,7 @@ def main():
     print(f"   Celular:    {SITE_PUBLICO}  ({'Gist conectado' if d.get('gist_id') else 'conecte o GitHub em Ajustes'})")
     print(f"   Instagram:  {d.get('ig_usuario') or 'não conectado'}")
     print(f"   Push:       {'pronto' if os.path.exists(PUSH_PEM) and carregar_webpush() else 'FALTA push_vapid.pem ou .vendor'}")
-    print(f"   Horários:   gera {HORA_GERAR}, lembra {HORA_LEMBRETE}, posta {HORA_POSTAR}")
+    print(f"   Horários:   gera {HORA_VESPERA} (véspera) ou {HORA_GERAR}, lembra {HORA_LEMBRETE}, posta {HORA_POSTAR}")
     print("=" * 60)
     try:
         server.serve_forever()
