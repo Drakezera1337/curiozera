@@ -87,7 +87,7 @@ function telaHoje() {
   if (!e) return `<div class="card"><p class="muted">${S.erro ? 'Erro: ' + esc(S.erro) : 'Carregando…'}</p></div>`;
   const d = e.dias.find((x) => x.data === e.hoje);
   const aviso = e.restantes <= 5 ? `<div class="card"><b>📭 Só ${e.restantes} curiosidades na fila.</b><p class="muted">Peça ao Claude a pauta do próximo mês.</p></div>` : '';
-  if (!d) return `${aviso}<div class="card"><h2>Hoje</h2><p class="muted">O vídeo de hoje é gerado a partir das ${esc(e.horarios.gerar)} (com o PC ligado). Você recebe uma notificação para aprovar.</p><p class="muted">${e.restantes} curiosidades na fila.</p>
+  if (!d) return `${aviso}<div class="card"><h2>Hoje</h2><p class="muted">O vídeo é gerado na véspera, às ${esc(e.horarios.vespera || "21:00")} (reserva às ${esc(e.horarios.gerar)}, com o PC ligado). Você recebe uma notificação para aprovar.</p><p class="muted">${e.restantes} curiosidades na fila.</p>
     ${NO_PC ? '<div class="botoes"><button class="btn amarelo" id="gerarAgora">⚙️ Gerar o de hoje agora</button></div>' : ''}</div>`;
   return aviso + cardDia(d, true);
 }
@@ -123,7 +123,7 @@ function telaAjustes() {
       <p class="muted">${c.github ? '✅ Conectado' : 'Crie um token (validade "No expiration") e cole aqui:'} <a href="https://github.com/settings/tokens/new?scopes=gist,public_repo&description=Curiozera" target="_blank" rel="noopener">criar token</a></p>
       <input id="tokenGh" placeholder="ghp_…" autocomplete="off"><div class="botoes"><button class="btn amarelo" id="salvarGh">Conectar GitHub</button></div></div>
     <div class="card"><h2>2. Instagram</h2>
-      <p class="muted">${c.instagram ? `✅ @${esc(c.instagram)}` : 'developers.facebook.com → seu app → Configuração da API com login do Instagram → Gerar token da @gamezeraofc → cole aqui:'}</p>
+      <p class="muted">${c.instagram ? `✅ @${esc(c.instagram)}` : 'developers.facebook.com → seu app → Configuração da API com login do Instagram → Gerar token da @checkpointfatos → cole aqui:'}</p>
       <input id="tokenIg" placeholder="IGAA…" autocomplete="off"><div class="botoes"><button class="btn amarelo" id="salvarIg">Conectar Instagram</button></div></div>
     <div class="card"><h2>3. Celular</h2>
       <p class="muted">Abra no celular, leia este QR e ative as notificações.</p>

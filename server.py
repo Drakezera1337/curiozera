@@ -35,6 +35,8 @@ REPO = "Drakezera1337/curiozera"
 GIST_API = "https://api.github.com/gists"
 GIST_DESCRICAO = "Curiozera - curiosidade do dia"
 IG_API = "https://graph.instagram.com/v23.0"
+FB_API = "https://graph.facebook.com/v23.0"
+IG_CONTA_ID = "17841461133131451"  # @checkpointfatos (login unificado nao lista a conta pelo /me)   # tokens EAA (login unificado / login do Facebook)
 
 HORA_VESPERA = "21:00"      # a noite gera o video do dia seguinte
 HORA_GERAR = "08:00"        # reserva: se nao gerou na vespera, gera o do dia a partir deste horario
@@ -291,10 +293,11 @@ def ig(caminho, params=None, method="GET"):
     d = ler_dados()
     params = dict(params or {})
     params["access_token"] = d.get("ig_token", "")
+    base = FB_API if params["access_token"].startswith("EAA") else IG_API
     if method == "GET":
-        req = urllib.request.Request(f"{IG_API}/{caminho}?{urllib.parse.urlencode(params)}")
+        req = urllib.request.Request(f"{base}/{caminho}?{urllib.parse.urlencode(params)}")
     else:
-        req = urllib.request.Request(f"{IG_API}/{caminho}", method=method,
+        req = urllib.request.Request(f"{base}/{caminho}", method=method,
                                      data=urllib.parse.urlencode(params).encode())
     try:
         with urllib.request.urlopen(req, timeout=120) as r:
@@ -309,22 +312,48 @@ def ig(caminho, params=None, method="GET"):
 
 
 def conectar_instagram(token):
+    token = token.strip()
+
     def f(d):
-        d["ig_token"] = token.strip()
+        d["ig_token"] = token
     mudar(f)
-    eu = ig("me", {"fields": "user_id,username"})
+    if token.startswith("EAA"):
+        eu = None
+        try:  # login unificado: o proprio token ja e da conta do Instagram
+            r = ig("me", {"fields": "id,username"})
+            if r.get("username"):
+                eu = {"user_id": r["id"], "username": r["username"]}
+        except RuntimeError as exc:
+            print(f"[ig] me (EAA): {exc}")
+        if not eu:  # login unificado: acessa a conta direto pelo ID
+            try:
+                r = ig(IG_CONTA_ID, {"fields": "id,username"})
+                eu = {"user_id": r["id"], "username": r.get("username")}
+            except RuntimeError as exc:
+                print(f"[ig] conta por ID: {exc}")
+        if not eu:  # login do Facebook: conta do Instagram ligada a uma pagina
+            contas = [p["instagram_business_account"] for p in
+                      ig("me/accounts", {"fields": "instagram_business_account{id,username}"}).get("data", [])
+                      if p.get("instagram_business_account")]
+            if not contas:
+                raise RuntimeError("Esse token não dá acesso a nenhuma conta do Instagram.")
+            c = next((c for c in contas if c.get("username") == "checkpointfatos"), contas[0])
+            eu = {"user_id": c["id"], "username": c.get("username")}
+    else:
+        eu = ig("me", {"fields": "user_id,username"})
 
     def g(d):
         d["ig_user_id"] = eu["user_id"]
         d["ig_usuario"] = eu.get("username")
         d["ig_renovado"] = time.time()
     mudar(g)
+    print(f"[ig] conectado: @{eu.get('username')} ({'EAA' if token.startswith('EAA') else 'IGAA'})")
     return eu.get("username")
 
 
 def renovar_token_ig():
     d = ler_dados()
-    if not d.get("ig_token") or time.time() - d.get("ig_renovado", 0) < 6 * 86400:
+    if not d.get("ig_token") or d["ig_token"].startswith("EAA") or time.time() - d.get("ig_renovado", 0) < 6 * 86400:
         return
     try:
         req = urllib.request.Request("https://graph.instagram.com/refresh_access_token?" + urllib.parse.urlencode(
@@ -476,7 +505,7 @@ def estado_publico():
         "dias": [{"data": k, **{c: dias[k].get(c) for c in ("status", "id", "gancho", "numero", "legenda",
                                                             "titulo_yt", "video", "link", "erro", "video_apagado")}} for k in ordem],
         "restantes": restantes(d),
-        "horarios": {"gerar": HORA_GERAR, "postar": HORA_POSTAR},
+        "horarios": {"gerar": HORA_GERAR, "vespera": HORA_VESPERA, "postar": HORA_POSTAR},
         "instagram": d.get("ig_usuario"),
         "ts": int(time.time() * 1000),
     }
