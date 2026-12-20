@@ -1,0 +1,19 @@
+{"itens": [
+{"id": "ps2", "gancho": "O console *mais vendido* da história não é o PS4",
+ "pergunta": "Qual foi o *seu primeiro* jogo de PS2?",
+ "fonte": "Sony Interactive Entertainment, Take-Two, VGChartz", "tags": "#ps2 #playstation2 #playstation #retrogames",
+ "cenas": [
+  {"fala": "Você sabia que o console mais vendido de todos os tempos não é o PS4, nem o Switch? É o PlayStation 2!", "imagem": "console.jpg"},
+  {"fala": "Foram mais de cento e sessenta milhões de unidades vendidas. Pra comparar: Xbox, GameCube e Dreamcast, somados, não chegaram a cinquenta e cinco milhões.",
+   "grafico": {"titulo": "Vendas na *geração do PS2*", "sub": "unidades no mundo, em milhões", "unidade": "mi",
+               "barras": [["PS2", 160], ["Xbox", 24], ["GameCube", 21.7], ["Dreamcast", 9.1]]}, "texto": "os 3 rivais somados: *menos de 55 milhões*"},
+  {"fala": "Ele chegou em março de 2000 e também tocava filmes em DVD. No Japão, era um dos aparelhos de DVD mais baratos da época, e muita gente comprou o console por isso.",
+   "imagem": "dvd.jpg", "destaque": "DVD", "texto": "o PS2 também era *aparelho de DVD*"},
+  {"fala": "A biblioteca passou de quatro mil jogos. E o campeão de vendas foi GTA San Andreas, com mais de dezessete milhões de cópias só no PS2.",
+   "imagem": "jogos.jpg", "destaque": "+4 mil jogos", "texto": "o mais vendido: *GTA San Andreas*, 17 milhões"},
+  {"fala": "Em 2004 veio a versão Slim, bem menor. E a Sony só parou de fabricar o PS2 no fim de 2012: quase treze anos de produção!",
+   "imagem": "versoes.jpg", "destaque": "12 anos", "texto": "de fabricação, de *2000 a 2012*"},
+  {"fala": "E você, qual foi o seu primeiro jogo de PS2? Conta aqui nos comentários, e segue o Checkpoint Fatos pra um fato de game por dia!",
+   "imagem": "jogando.jpg"}
+ ]}
+]}

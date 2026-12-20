@@ -9,3 +9,6 @@ server.log
 server.log.1
 video/trabalho/
 video/saida/
+pauta/novo/*.json
+marca/snap*/
+marca/.hyperframes/

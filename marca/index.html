@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=1080, height=1080">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1080px;overflow:hidden;background:#0A0E17}
+#root{position:relative;width:1080px;height:1080px;overflow:hidden;font-family:"Archivo Black",sans-serif;color:#fff}
+#bg{position:absolute;inset:0;background:radial-gradient(70% 70% at 50% 42%,#13263A 0%,#0A0E17 70%)}
+#grade{position:absolute;inset:0;opacity:.10;background-image:linear-gradient(#22E584 2px,transparent 2px),linear-gradient(90deg,#22E584 2px,transparent 2px);background-size:90px 90px}
+#icone{position:absolute;left:340px;top:150px;width:400px;height:400px}
+#nome{position:absolute;left:0;right:0;top:590px;text-align:center;font-size:132px;line-height:1;letter-spacing:-.01em}
+#fatos{position:absolute;left:0;right:0;top:735px;text-align:center}
+#fatos span{display:inline-block;background:#22E584;color:#0A0E17;font-size:110px;line-height:1;padding:10px 40px 16px;border-radius:22px;transform:rotate(-2deg)}
+</style></head><body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="1" data-width="1080" data-height="1080">
+<div id="bg"></div><div id="grade"></div>
+<svg id="icone" viewBox="0 0 100 100">
+  <rect x="18" y="8" width="7" height="88" rx="3.5" fill="#E8EEF5"/>
+  <g transform="translate(25 12)">
+    <path d="M0 0 H62 L56 18 L62 36 H0 Z" fill="#E8EEF5"/>
+    <clipPath id="cp"><path d="M0 0 H62 L56 18 L62 36 H0 Z"/></clipPath>
+    <g clip-path="url(#cp)" fill="#0A0E17">
+      <rect x="0" y="0" width="12" height="12"/><rect x="24" y="0" width="12" height="12"/><rect x="48" y="0" width="14" height="12"/>
+      <rect x="12" y="12" width="12" height="12"/><rect x="36" y="12" width="12" height="12"/>
+      <rect x="0" y="24" width="12" height="12"/><rect x="24" y="24" width="12" height="12"/><rect x="48" y="24" width="14" height="12"/>
+    </g>
+  </g>
+  <circle cx="21.5" cy="90" r="9" fill="#22E584"/>
+</svg>
+<div id="nome">CHECKPOINT</div>
+<div id="fatos"><span>FATOS</span></div>
+</div>
+<script>window.__timelines={};window.__timelines["main"]=gsap.timeline({paused:true});</script>
+</body></html>

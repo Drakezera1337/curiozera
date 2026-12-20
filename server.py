@@ -1,8 +1,8 @@
 """
 Curiozera - servidor local (PC).
 
-Todo dia gera o video de curiosidade de games da Gamezera, avisa o celular (Web Push)
-para aprovar e, aprovado, publica como Reels no Instagram (@gamezeraofc) no horario marcado.
+Todo dia gera o video de curiosidade de games do Checkpoint Fatos, avisa o celular (Web Push)
+para aprovar e, aprovado, publica como Reels no Instagram (@checkpointfatos) no horario marcado.
 
   pauta/fila.json  -> curiosidades na ordem (o Claude escreve a pauta do mes)
   video/gerar.py   -> monta o video (HyperFrames + trilha sintetizada)
@@ -104,17 +104,24 @@ def sem_marca(t):
 
 def legenda(item):
     linhas = [f"🎮 {sem_marca(item['gancho'])}", ""]
-    for f in item["fatos"]:
-        linhas.append(f"▪️ {sem_marca(f['destaque'])}: {sem_marca(f['texto'])}")
+    for c in item["cenas"][1:-1]:
+        if c.get("texto"):
+            d = f"{c['destaque']}: " if c.get("destaque") else ""
+            linhas.append(f"▪️ {d}{sem_marca(c['texto'])}")
     linhas += ["", f"💬 {sem_marca(item['pergunta'])}", "",
-               "Siga a @gamezeraofc: uma curiosidade de games por dia!",
-               "📍 Games e consoles em Campos dos Goytacazes",
-               "📲 WhatsApp (22) 99608-4127", ""]
+               "Siga o @checkpointfatos: um fato de game por dia!", ""]
     if item.get("fonte"):
         linhas.append(f"Fonte: {item['fonte']}")
+    linhas.append("Fotos: Wikimedia Commons (autores e licenças no vídeo)")
     linhas.append("")
-    linhas.append(f"#gamezera #curiosidadesgames #games #gamer #videogame {item.get('tags', '')}".strip())
+    linhas.append(f"#checkpointfatos #curiosidadesgames #games #gamer #videogame {item.get('tags', '')}".strip())
     return "\n".join(linhas)
+
+
+def titulo_youtube(item):
+    """Título do Shorts (até 100 caracteres)."""
+    t = sem_marca(item["gancho"]).rstrip(".!")
+    return (t[:88] + " #shorts") if len(t) <= 88 else (t[:85] + "… #shorts")
 
 
 # ---------------------------------------------------------------- GitHub (Gist + repositorio publico)
@@ -376,7 +383,7 @@ def gerar_do_dia(data, evitar=()):
         return
     numero = d.get("numero", 1)
     registrar(data, status="gerando", id=item["id"], gancho=sem_marca(item["gancho"]), numero=numero,
-              legenda=legenda(item), erro=None)
+              legenda=legenda(item), titulo_yt=titulo_youtube(item), erro=None)
     print(f"[dia {data}] gerando '{item['id']}' (#{numero})")
     try:
         mp4 = gerar_item(item, numero, data, semente=int(data.replace("-", "")))
@@ -462,7 +469,7 @@ def estado_publico():
     return {
         "hoje": hoje(),
         "dias": [{"data": k, **{c: dias[k].get(c) for c in ("status", "id", "gancho", "numero", "legenda",
-                                                            "video", "link", "erro", "video_apagado")}} for k in ordem],
+                                                            "titulo_yt", "video", "link", "erro", "video_apagado")}} for k in ordem],
         "restantes": restantes(d),
         "horarios": {"gerar": HORA_GERAR, "postar": HORA_POSTAR},
         "instagram": d.get("ig_usuario"),
