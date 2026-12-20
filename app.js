@@ -99,6 +99,16 @@ function telaHistorico() {
     <p class="muted" style="margin-top:10px">${e.restantes} curiosidades na fila.</p></div>`;
 }
 
+function telaProximos() {
+  const e = S.estado;
+  if (!e) return telaHoje();
+  const l = e.proximos || [];
+  return `<div class="card"><h2>Próximos fatos</h2><p class="muted">Toque num fato para ler o roteiro. Cada vídeo é gerado na véspera, às ${esc(e.horarios.vespera || '21:00')}.</p>
+    ${l.length ? l.map((p) => `<details class="item prox"><summary><span class="d">${dataBR(p.data)}</span> <b>#${p.numero} · ${esc(p.gancho)}</b></summary>
+      <ol>${p.falas.map((f) => `<li>${esc(f)}</li>`).join('')}</ol>${p.fonte ? `<p class="muted">Fonte: ${esc(p.fonte)}</p>` : ''}</details>`).join('') : '<p class="muted">A fila acabou.</p>'}
+    <p class="muted" style="margin-top:10px">${e.restantes} curiosidades na fila.</p></div>`;
+}
+
 function blocoPush() {
   const reg = lerJSON(K.push, null);
   return `<div class="card"><h2>🔔 Notificações ${NO_PC ? 'neste PC' : 'neste celular'}</h2>
@@ -142,7 +152,7 @@ function desenhar() {
   const app = $('#app');
   const videoTocando = app.querySelector('video:not([paused])');
   if (S.aba === 'hoje' && videoTocando && !videoTocando.paused) return; // não interrompe o vídeo
-  app.innerHTML = S.aba === 'hoje' ? telaHoje() : S.aba === 'historico' ? telaHistorico() : telaAjustes();
+  app.innerHTML = S.aba === 'hoje' ? telaHoje() : S.aba === 'historico' ? telaHistorico() : S.aba === 'proximos' ? telaProximos() : telaAjustes();
   app.querySelectorAll('[data-acao]').forEach((b) => {
     b.onclick = () => {
       const data = b.closest('[data-data]').dataset.data;

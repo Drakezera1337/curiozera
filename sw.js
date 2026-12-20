@@ -1,5 +1,5 @@
 // Curiozera: cache para abrir rápido e notificações do vídeo do dia (enviadas pelo server.py do PC).
-const CACHE = 'curiozera-v1';
+const CACHE = 'curiozera-v2';
 const ASSETS = ['./', 'index.html', 'styles.css', 'app.js', 'config.js', 'sync.js',
   'icon-192.png', 'badge-96.png', 'manifest.webmanifest'];
 

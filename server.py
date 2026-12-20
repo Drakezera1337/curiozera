@@ -496,6 +496,25 @@ def limpar_videos_velhos():
 
 
 # ---------------------------------------------------------------- Gist (celular)
+def proximos(d, qtd=10):
+    """Os proximos itens da fila, com a data prevista e o roteiro (falas)."""
+    dias = d.get("dias", {})
+    pend = {i.get("id") for i in dias.values() if i.get("status") not in ("erro", "pulado", "sem_pauta")}
+    usados = set(d.get("usados", [])) | pend
+    itens = [it for it in ler_fila() if it["id"] not in usados][:qtd]
+    data = datetime.now()
+    numero = d.get("numero", 1) + sum(1 for k, i in dias.items() if k >= hoje() and i.get("id") in pend
+                                     and i.get("id") not in d.get("usados", []))
+    out = []
+    for n, it in enumerate(itens):
+        while data.strftime("%Y-%m-%d") in dias:
+            data += timedelta(days=1)
+        out.append({"data": data.strftime("%Y-%m-%d"), "numero": numero + n, "gancho": sem_marca(it["gancho"]),
+                    "falas": [c["fala"] for c in it.get("cenas", [])], "fonte": it.get("fonte")})
+        data += timedelta(days=1)
+    return out
+
+
 def estado_publico():
     d = ler_dados()
     dias = d.get("dias", {})
@@ -505,6 +524,7 @@ def estado_publico():
         "dias": [{"data": k, **{c: dias[k].get(c) for c in ("status", "id", "gancho", "numero", "legenda",
                                                             "titulo_yt", "video", "link", "erro", "video_apagado")}} for k in ordem],
         "restantes": restantes(d),
+        "proximos": proximos(d),
         "horarios": {"gerar": HORA_GERAR, "vespera": HORA_VESPERA, "postar": HORA_POSTAR},
         "instagram": d.get("ig_usuario"),
         "ts": int(time.time() * 1000),
