@@ -416,12 +416,19 @@ def gerar_do_dia(data, evitar=()):
         avisar("Curiozera: pauta acabou", "Peça ao Claude a pauta do próximo mês.", tag="pauta")
         return
     numero = d.get("numero", 1) + sum(1 for k in pend if k < data)
+    antes = d.get("dias", {}).get(data, {})
+    reaproveitar = (antes.get("id") == item["id"] and antes.get("numero") == numero
+                    and antes.get("mp4") and os.path.isfile(antes["mp4"]))
     registrar(data, status="gerando", id=item["id"], gancho=sem_marca(item["gancho"]), numero=numero,
               legenda=legenda(item), titulo_yt=titulo_youtube(item), erro=None)
     print(f"[dia {data}] gerando '{item['id']}' (#{numero})")
     try:
-        mp4 = gerar_item(item, numero, data, semente=int(data.replace("-", "")))
-        registrar(data, status="subindo")
+        if reaproveitar:  # o render ja deu certo antes; so o envio falhou
+            mp4 = antes["mp4"]
+            print(f"[dia {data}] reaproveitando {mp4}")
+        else:
+            mp4 = gerar_item(item, numero, data, semente=int(data.replace("-", "")))
+        registrar(data, status="subindo", mp4=mp4)
         url = subir_video(mp4, data)
         if not link_no_ar(url):
             raise RuntimeError("o GitHub Pages nao publicou o video em 10 min")
@@ -430,7 +437,8 @@ def gerar_do_dia(data, evitar=()):
                tag=f"dia-{data}", acoes=True, data=data)
     except Exception as exc:  # noqa: BLE001
         traceback.print_exc()
-        registrar(data, status="erro", erro=str(exc)[:500])
+        registrar(data, status="erro", erro=str(exc)[:500], erro_em=time.time(),
+                  tentativas=dia(ler_dados(), data).get("tentativas", 0) + 1)
         avisar("⚠️ Curiozera: erro ao gerar", str(exc)[:150], tag="erro")
 
 
@@ -575,6 +583,13 @@ def ler_gist():
 
 
 # ---------------------------------------------------------------- laco principal
+def tentar_de_novo(d, data):
+    """Dia com erro ao gerar: tenta de novo sozinho (ate 3 vezes, com 10 min entre elas)."""
+    i = d.get("dias", {}).get(data, {})
+    return (i.get("status") == "erro" and i.get("tentativas", 1) < 3
+            and time.time() - i.get("erro_em", 0) > 600)
+
+
 def laco():
     ultimo_gist = 0
     while True:
@@ -595,6 +610,9 @@ def laco():
             elif pronto and not st_amanha and hm >= HORA_VESPERA and st not in ("gerando", "subindo", "trocando"):
                 registrar(amanha, status="gerando")
                 threading.Thread(target=gerar_do_dia, args=(amanha,), daemon=True).start()
+            elif pronto and (falha := next((k for k in (data, amanha) if tentar_de_novo(d, k)), None)):
+                registrar(falha, status="gerando")
+                threading.Thread(target=gerar_do_dia, args=(falha,), daemon=True).start()
             elif st == "aguardando" and hm >= HORA_LEMBRETE and not info.get("lembrado"):
                 registrar(data, lembrado=True)
                 avisar("⏰ Falta aprovar a curiosidade de hoje", info.get("gancho", ""), tag=f"dia-{data}",
