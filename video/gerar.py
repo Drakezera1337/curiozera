@@ -99,6 +99,53 @@ def html_cena(i, n, c, item, creditos, cta_frac):
     return "\n".join(partes)
 
 
+def grupos_legenda(fala, palavras, max_chars=24):
+    """Junta as palavras faladas em blocos curtos (1-2 linhas), quebrando na pontuação.
+    Usa a grafia do roteiro (acentos, maiúsculas) e o tempo vindo da voz."""
+    escritas = re.sub(r"\*", "", fala).split()
+    if len(escritas) == len(palavras):  # mesma contagem: troca pela grafia do roteiro (com pontuação)
+        palavras = [dict(w, p=e) for w, e in zip(palavras, escritas)]
+    grupos, atual = [], []
+    for w in palavras:
+        if atual and len(" ".join(x["p"] for x in atual + [w])) > max_chars:
+            grupos.append(atual)
+            atual = []
+        atual.append(w)
+        if re.search(r"[.!?;:,]$", w["p"]) and len(" ".join(x["p"] for x in atual)) >= 10:
+            grupos.append(atual)
+            atual = []
+    if atual:
+        grupos.append(atual)
+    return grupos
+
+
+def html_legendas(cenas, cta_t):
+    """Legenda palavra por palavra (Archivo/Manrope), embaixo do texto da cena."""
+    blocos = []
+    k = 0
+    for i, c in enumerate(cenas):
+        arq = c["_voz"] + ".palavras.json"
+        if not os.path.exists(arq):
+            continue
+        palavras = json.load(open(arq, encoding="utf-8"))
+        base = c["_t"] + 0.15
+        fim_cena = c["_t"] + c["_d"]
+        grupos = grupos_legenda(c["fala"], palavras)
+        for g, ws in enumerate(grupos):
+            ini = base + ws[0]["t"] - 0.05
+            prox = base + grupos[g + 1][0]["t"] - 0.05 if g + 1 < len(grupos) else min(fim_cena - 0.3, base + ws[-1]["t"] + ws[-1]["d"] + 0.5)
+            if i == len(cenas) - 1:
+                if ini >= cta_t:
+                    break
+                prox = min(prox, cta_t)
+            dur = max(0.2, prox - ini)
+            spans = "".join(f'<span data-t="{base + w["t"]:.3f}">{html.escape(w["p"])}</span> ' for w in ws)
+            blocos.append(f'<div id="lg{k}" class="leg clip" data-start="{ini:.2f}" data-duration="{dur:.2f}" data-track-index="6">'
+                          f'<div class="leg-in">{spans.strip()}</div></div>')
+            k += 1
+    return "\n".join(blocos)
+
+
 def montar(item, numero, pasta):
     os.makedirs(os.path.join(pasta, "assets", "img"), exist_ok=True)
     for nome in ("assets", "hyperframes.json", "meta.json", "package.json"):
@@ -132,6 +179,7 @@ def montar(item, numero, pasta):
         "{{DUR}}": f"{dur}", "{{NUMERO}}": str(numero), "{{NBARRAS}}": str(nb),
         "{{BARRAS}}": "".join(f'<div class="barra"><i id="b{k+1}"></i></div>' for k in range(nb)),
         "{{CENAS_HTML}}": "\n".join(html_cena(i, n, c, item, creditos, cta_frac) for i, c in enumerate(cenas)),
+        "{{LEGENDAS}}": html_legendas(cenas, ult["_t"] + ult["_d"] * cta_frac),
         "{{CENAS}}": json.dumps([{"id": f"c{i}", "t": c["_t"], "d": c["_d"], "cta": round(cta_frac, 3) if i == n - 1 else 0}
                                  for i, c in enumerate(cenas)]),
     }

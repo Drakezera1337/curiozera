@@ -7,8 +7,18 @@ SEM_JANELA = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
 
 async def _falar(texto, saida):
+    """Grava o mp3 e guarda o tempo de cada palavra em <saida>.palavras.json (para as legendas)."""
     import edge_tts
-    await edge_tts.Communicate(texto, VOZ, rate=VELOCIDADE).save(saida)
+    com = edge_tts.Communicate(texto, VOZ, rate=VELOCIDADE, boundary="WordBoundary")
+    palavras = []
+    with open(saida, "wb") as f:
+        async for ch in com.stream():
+            if ch["type"] == "audio":
+                f.write(ch["data"])
+            elif ch["type"] == "WordBoundary":
+                palavras.append({"p": ch["text"], "t": ch["offset"] / 1e7, "d": ch["duration"] / 1e7})
+    with open(saida + ".palavras.json", "w", encoding="utf-8") as f:
+        json.dump(palavras, f, ensure_ascii=False)
 
 
 def falar(texto, saida_mp3, tentativas=3):

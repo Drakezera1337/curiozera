@@ -28,6 +28,11 @@ html, body { width:1080px; height:1920px; overflow:hidden; background:var(--bg);
 .barra i { display:block; height:100%; width:100%; background:var(--amarelo); transform-origin:0 50%; transform:scaleX(0); }
 
 .cena { position:absolute; inset:0; }
+.leg { position:absolute; left:70px; right:70px; top:1372px; display:flex; justify-content:center; z-index:8; }
+.leg-in { font-family:"Manrope"; font-weight:800; font-size:62px; line-height:1.18; text-align:center; color:#F4F8FC;
+  background:rgba(7,10,16,.72); padding:14px 28px; border-radius:22px; max-width:940px;
+  text-shadow:0 3px 10px rgba(0,0,0,.6); }
+.leg-in span { color:rgba(244,248,252,.55); }
 .card { position:absolute; left:60px; top:330px; width:960px; height:700px; border-radius:28px; overflow:hidden;
   box-shadow: 0 30px 80px rgba(0,0,0,.6), 0 0 0 3px rgba(34,229,132,.40); background:#000; }
 .card img { width:100%; height:100%; object-fit:cover; display:block; }
@@ -79,6 +84,7 @@ html, body { width:1080px; height:1920px; overflow:hidden; background:var(--bg);
   </div>
   <div id="barras">{{BARRAS}}</div>
 {{CENAS_HTML}}
+{{LEGENDAS}}
 </div>
 <script>
 document.querySelectorAll("[data-fit]").forEach(function(el){
@@ -124,6 +130,15 @@ CENAS.forEach(function(c, idx){
     var saem = document.querySelectorAll(raiz + " .card, " + raiz + " .graf, " + raiz + " .baixo");
     tl.to(saem, { opacity: 0, y: -40, duration: .28, ease: "power2.in" }, c.t + c.d - .3);
   }
+});
+// legendas: cada palavra acende quando é falada
+document.querySelectorAll(".leg").forEach(function(lg){
+  var ini = +lg.getAttribute("data-start");
+  tl.fromTo(lg.querySelector(".leg-in"), { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: .16, ease: "power2.out" }, ini);
+  lg.querySelectorAll("span").forEach(function(sp){
+    var t = +sp.getAttribute("data-t");
+    tl.fromTo(sp, { color: "rgba(244,248,252,.55)" }, { color: "#F4F8FC", duration: .08, ease: "none" }, Math.max(ini, t));
+  });
 });
 window.__timelines = window.__timelines || {};
 window.__timelines["main"] = tl;
