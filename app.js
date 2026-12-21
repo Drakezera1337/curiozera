@@ -59,7 +59,7 @@ function cardDia(d, grande) {
   const botoes = [];
   if (d.status === 'aguardando') {
     botoes.push(`<button class="btn sim" data-acao="aprovar">✅ Aprovar (posta às ${esc(S.estado?.horarios?.postar || '12:00')})</button>`);
-    botoes.push(`<div class="linha2"><button class="btn" data-acao="trocar">🔄 Trocar</button><button class="btn perigo" data-acao="pular">⏭️ Pular hoje</button></div>`);
+    botoes.push(`<div class="linha2"><button class="btn" data-acao="trocar">🔄 Trocar</button><button class="btn perigo" data-acao="pular">⏭️ Pular</button></div>`);
   } else if (d.status === 'aprovado') {
     botoes.push(`<div class="linha2"><button class="btn" data-acao="trocar">🔄 Trocar</button><button class="btn perigo" data-acao="pular">⏭️ Cancelar</button></div>`);
   } else if (d.status === 'erro' || d.status === 'sem_pauta') {
@@ -67,7 +67,7 @@ function cardDia(d, grande) {
   } else if (d.status === 'erro_post') {
     botoes.push(`<button class="btn amarelo" data-acao="aprovar">🔁 Tentar postar de novo</button>`);
   } else if (d.status === 'pulado') {
-    botoes.push(`<button class="btn" data-acao="trocar">🔄 Gerar outra para hoje</button>`);
+    botoes.push(`<button class="btn" data-acao="trocar">🔄 Gerar outra</button>`);
   }
   return `<div class="card" data-data="${esc(d.data)}">
     <span class="selo ${esc(d.status)}">${esc(STATUS[d.status] || d.status)}</span>
@@ -86,16 +86,31 @@ function telaHoje() {
   if (!NO_PC && !Sync.enabled()) return `<div class="card"><h2>Conecte ao PC</h2><p class="muted">No PC: Curiozera → Ajustes → <b>Mostrar QR code</b>. Aqui: Ajustes → <b>Ler QR do PC</b>.</p></div>`;
   if (!e) return `<div class="card"><p class="muted">${S.erro ? 'Erro: ' + esc(S.erro) : 'Carregando…'}</p></div>`;
   const d = e.dias.find((x) => x.data === e.hoje);
+  // vídeos dos próximos dias (gerados na véspera) também aparecem aqui, para aprovar
+  const futuros = e.dias.filter((x) => x.data > e.hoje).sort((x, y) => x.data.localeCompare(y.data))
+    .map((x) => `<h3 class="rotulo">${diaNome(x.data, e.hoje)}</h3>` + cardDia(x, true)).join('');
+  const rotHoje = futuros ? '<h3 class="rotulo">Hoje</h3>' : '';
   const aviso = e.restantes <= 5 ? `<div class="card"><b>📭 Só ${e.restantes} curiosidades na fila.</b><p class="muted">Peça ao Claude a pauta do próximo mês.</p></div>` : '';
-  if (!d) return `${aviso}<div class="card"><h2>Hoje</h2><p class="muted">O vídeo é gerado na véspera, às ${esc(e.horarios.vespera || "21:00")} (reserva às ${esc(e.horarios.gerar)}, com o PC ligado). Você recebe uma notificação para aprovar.</p><p class="muted">${e.restantes} curiosidades na fila.</p>
+  if (!d) return `${aviso}${futuros}<div class="card"><h2>Hoje</h2><p class="muted">O vídeo é gerado na véspera, às ${esc(e.horarios.vespera || "21:00")} (reserva às ${esc(e.horarios.gerar)}, com o PC ligado). Você recebe uma notificação para aprovar.</p><p class="muted">${e.restantes} curiosidades na fila.</p>
     ${NO_PC ? '<div class="botoes"><button class="btn amarelo" id="gerarAgora">⚙️ Gerar o de hoje agora</button></div>' : ''}</div>`;
-  return aviso + cardDia(d, true);
+  return aviso + futuros + rotHoje + cardDia(d, true);
+}
+
+function diaNome(iso, hojeIso) {
+  const um = 86400000, dif = Math.round((new Date(iso + 'T12:00') - new Date(hojeIso + 'T12:00')) / um);
+  return dif === 1 ? `Amanhã · ${dataBR(iso)}` : dataBR(iso);
+}
+
+function telaDia() {
+  const d = S.estado?.dias?.find((x) => x.data === S.dia);
+  if (!d) { S.aba = 'historico'; return telaHistorico(); }
+  return `<button class="btn" id="voltar">← Voltar</button>` + cardDia(d, true);
 }
 
 function telaHistorico() {
   const e = S.estado;
   if (!e) return telaHoje();
-  return `<div class="card"><h2>Últimos dias</h2>${e.dias.length ? e.dias.map((d) => `<div class="item"><div class="d">${dataBR(d.data)}</div><div class="t"><b>${esc(d.gancho || '—')}</b><br><span class="muted">${esc(STATUS[d.status] || d.status)}</span>${d.link ? ` · <a href="${esc(d.link)}" target="_blank" rel="noopener">abrir</a>` : ''}</div></div>`).join('') : '<p class="muted">Nada ainda.</p>'}
+  return `<div class="card"><h2>Últimos dias</h2>${e.dias.length ? e.dias.map((d) => `<div class="item" data-abrir="${esc(d.data)}" style="cursor:pointer"><div class="d">${dataBR(d.data)}</div><div class="t"><b>${esc(d.gancho || '—')}</b><br><span class="muted">${esc(STATUS[d.status] || d.status)} · toque para abrir</span>${d.link ? ` · <a href="${esc(d.link)}" target="_blank" rel="noopener">abrir</a>` : ''}</div></div>`).join('') : '<p class="muted">Nada ainda.</p>'}
     <p class="muted" style="margin-top:10px">${e.restantes} curiosidades na fila.</p></div>`;
 }
 
@@ -151,12 +166,15 @@ function desenhar() {
   document.querySelectorAll('.abas button').forEach((b) => b.classList.toggle('ativa', b.dataset.aba === S.aba));
   const app = $('#app');
   const videoTocando = app.querySelector('video:not([paused])');
-  if (S.aba === 'hoje' && videoTocando && !videoTocando.paused) return; // não interrompe o vídeo
-  app.innerHTML = S.aba === 'hoje' ? telaHoje() : S.aba === 'historico' ? telaHistorico() : S.aba === 'proximos' ? telaProximos() : telaAjustes();
+  if ((S.aba === 'hoje' || S.aba === 'dia') && videoTocando && !videoTocando.paused) return; // não interrompe o vídeo
+  app.innerHTML = S.aba === 'hoje' ? telaHoje() : S.aba === 'historico' ? telaHistorico() : S.aba === 'proximos' ? telaProximos() : S.aba === 'dia' ? telaDia() : telaAjustes();
+  app.querySelectorAll('[data-abrir]').forEach((el) => {
+    el.onclick = (ev) => { if (ev.target.closest('a')) return; S.aba = 'dia'; S.dia = el.dataset.abrir; desenhar(); };
+  });
   app.querySelectorAll('[data-acao]').forEach((b) => {
     b.onclick = () => {
       const data = b.closest('[data-data]').dataset.data;
-      if (b.dataset.acao === 'pular' && !confirm('Não postar nada hoje?')) return;
+      if (b.dataset.acao === 'pular' && !confirm('Não postar nada nesse dia?')) return;
       decidir(data, b.dataset.acao);
     };
   });
@@ -165,6 +183,7 @@ function desenhar() {
   on('#salvarGh', async () => { const r = await api('github', { body: { token: $('#tokenGh').value } }); toast(r.ok ? (r.repo ? 'GitHub conectado' : 'Conectado, mas o repositório curiozera não existe ainda') : r.erro); carregar(); });
   on('#salvarIg', async () => { const r = await api('instagram', { body: { token: $('#tokenIg').value } }); toast(r.ok ? `Instagram @${r.usuario} conectado` : r.erro); carregar(); });
   on('#ativo', async () => { await api('ativo', { body: { ativo: !S.estado.config.ativo } }); carregar(); });
+  on('#voltar', () => { S.aba = 'historico'; desenhar(); });
   on('#qr', mostrarQr);
   on('#ativarPush', ativarPush);
   on('#testePush', testarPush);

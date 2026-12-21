@@ -45,3 +45,5 @@ a { color:var(--amarelo); }
 .prox summary::-webkit-details-marker{display:none}
 .prox ol{margin:8px 0 6px 18px;padding:0;line-height:1.45}
 .prox li{margin-bottom:6px}
+
+.rotulo{margin:14px 4px 6px;font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:#22E584}
