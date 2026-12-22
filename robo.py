@@ -104,6 +104,35 @@ class Elemento:
             document.execCommand('delete'); document.execCommand('insertText', false, arguments[1]);""", texto)
 
 
+    def teclas(self, texto):
+        self.ff.cmd("WebDriver:ElementSendKeys", {"id": self.ref[ELEM], "text": texto})
+
+    def digitar(self, texto):
+        """Para editores que guardam o texto por dentro (Draft.js, do TikTok): apaga e digita com teclas de verdade.
+        Mexer só no que aparece na tela engana: o site publica o que tinha guardado (o nome do arquivo)."""
+        self.clicar()
+        time.sleep(0.3)
+        self.teclas("\ue009a\ue000")  # Ctrl+A
+        self.teclas("\ue003")         # Backspace
+        time.sleep(0.3)
+        for k, linha in enumerate(texto.split("\n")):
+            if k:
+                self.teclas("\ue008\ue007\ue000")  # Shift+Enter: Enter sozinho aceitaria a sugestão de #/@
+            # o espaço depois de uma linha de hashtags fecha a lista de sugestões
+            self.teclas(linha + (" " if linha.startswith("#") else ""))
+            time.sleep(0.2)
+
+    def texto_guardado(self):
+        """O texto que o Draft.js vai mandar de verdade (None se não der para ler)."""
+        return self._js("""let e=arguments[0]; e=e.wrappedJSObject||e;
+            for(let n=e;n;n=n.parentElement){ const k=Object.keys(n).find(k=>k.startsWith('__reactFiber')||k.startsWith('__reactInternalInstance'));
+              if(!k) continue;
+              for(let f=n[k],i=0;f&&i<40;f=f.return,i++){ const p=f.memoizedProps;
+                if(p&&p.editorState&&p.editorState.getCurrentContent) return String(p.editorState.getCurrentContent().getPlainText()); }
+              return null; }
+            return null;""")
+
+
 class Firefox:
     """Cliente mínimo do Marionette (o controle remoto que já vem no Firefox)."""
 
@@ -376,9 +405,15 @@ def tt_postar(ff, job, estado):
     ff.precisa(css_ed, 120, nome="a legenda do TikTok")
     time.sleep(4)
     editor = ff.precisa(css_ed, nome="a legenda do TikTok")
-    editor.escrever(descricao)
-    time.sleep(1.5)
-    if junto(editor.texto()) != junto(descricao):
+    certo = False
+    for _ in range(3):  # a lista de sugestões de #/@ às vezes acrescenta algo: confere e digita de novo
+        editor.digitar(descricao)
+        time.sleep(2)
+        editor = ff.precisa(css_ed, nome="a legenda do TikTok")
+        certo = junto(editor.texto_guardado()) == junto(editor.texto()) == junto(descricao)
+        if certo:
+            break
+    if not certo:
         raise Falha("erro", "A legenda do TikTok não entrou como esperado. Nada foi publicado.")
     botao = ff.precisa('[data-e2e="post_video_button"]', 60, nome="o botão Publicar do TikTok")
 
