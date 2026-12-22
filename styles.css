@@ -47,3 +47,7 @@ a { color:var(--amarelo); }
 .prox li{margin-bottom:6px}
 
 .rotulo{margin:14px 4px 6px;font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:#22E584}
+
+.rede{margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.1)}
+.rede textarea,.rede select{width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:#0A0E17;color:inherit;font:inherit}
+.rede .linha2{margin-top:10px}

@@ -1,0 +1,408 @@
+"""Robô do Curiozera: posta no YouTube e no TikTok pelo site, no Firefox do dono, perfil "checkpointfatos".
+
+  python robo.py conferir youtube|tiktok          -> diz qual conta está logada
+  python robo.py postar   youtube|tiktok job.json -> job: {video, titulo, descricao, privacidade, ensaio}
+
+Imprime UMA linha JSON no fim: {ok, conta, link, erro, tipo}
+  tipo: "aberto" (o perfil está aberto na tela: espera fechar), "login" (falta entrar), "conta" (conta errada),
+        "verificacao" (o site pediu verificação humana), "erro" (nada foi publicado),
+        "conferir" (clicou em publicar e não teve confirmação: NUNCA repetir sozinho)
+
+O Firefox só aceita ser controlado se já abrir assim (-marionette), por isso o robô abre o perfil sozinho,
+minimizado, e fecha no fim. Nunca fecha um Firefox que não foi ele que abriu.
+Se o site pedir captcha ou verificação, o robô para e avisa: quem resolve é a pessoa.
+"""
+import json
+import os
+import re
+import socket
+import sqlite3
+import subprocess
+import sys
+import time
+
+BASE = os.path.dirname(os.path.abspath(__file__))
+PASTA = os.path.join(BASE, ".robo")
+FIREFOX = r"C:\Program Files\Mozilla Firefox\firefox.exe"
+RAIZ_FF = os.path.join(os.environ.get("APPDATA", ""), "Mozilla", "Firefox")
+NOME_PERFIL = "checkpointfatos"
+PORTA = 2828           # porta padrão do Marionette, só em 127.0.0.1 e só enquanto o robô roda
+CONTA = "checkpoint"   # o nome da conta logada precisa conter isto
+
+URL = {"yt_studio": "https://studio.youtube.com/", "yt_envio": "https://www.youtube.com/upload",
+       "tt_inicio": "https://www.tiktok.com/", "tt_envio": "https://www.tiktok.com/tiktokstudio/upload?from=webapp"}
+ELEM = "element-6066-11e4-a52e-4f735466cecf"
+
+
+class Falha(Exception):
+    def __init__(self, tipo, msg):
+        super().__init__(msg)
+        self.tipo = tipo
+
+
+class ErroSite(Exception):
+    pass
+
+
+def achar_perfil():
+    """Pasta do perfil pelo nome mostrado no Firefox (lê só a tabela de nomes)."""
+    for arq in os.listdir(os.path.join(RAIZ_FF, "Profile Groups")):
+        if arq.endswith(".sqlite"):
+            uri = "file:" + os.path.join(RAIZ_FF, "Profile Groups", arq).replace("\\", "/") + "?mode=ro"
+            c = sqlite3.connect(uri, uri=True)
+            try:
+                r = c.execute("select path from Profiles where lower(name)=?", (NOME_PERFIL,)).fetchone()
+            finally:
+                c.close()
+            if r:
+                return os.path.join(RAIZ_FF, r[0])
+    raise Falha("erro", f"Não achei o perfil '{NOME_PERFIL}' do Firefox.")
+
+
+def perfil_em_uso(perfil):
+    try:
+        with open(os.path.join(perfil, "parent.lock"), "r+b"):
+            return False
+    except FileNotFoundError:
+        return False
+    except OSError:
+        return True
+
+
+class Elemento:
+    def __init__(self, ff, ref):
+        self.ff, self.ref = ff, ref
+
+    def _js(self, corpo, *args):
+        return self.ff.js(corpo, self.ref, *args)
+
+    def visivel(self):
+        return bool(self._js("const r=arguments[0].getBoundingClientRect(); return r.width>0&&r.height>0"
+                             "&&getComputedStyle(arguments[0]).visibility!=='hidden'"))
+
+    def texto(self):
+        return (self._js("return arguments[0].innerText||''") or "").strip()
+
+    def attr(self, nome):
+        return self._js("return arguments[0].getAttribute(arguments[1])", nome)
+
+    def liberado(self):
+        return bool(self._js("const e=arguments[0]; return !e.disabled&&!e.hasAttribute('disabled')"
+                             "&&e.getAttribute('aria-disabled')!=='true'&&e.getAttribute('data-disabled')!=='true'"))
+
+    def clicar(self):
+        self.ff.cmd("WebDriver:ElementClick", {"id": self.ref[ELEM]})
+
+    def arquivo(self, caminho):
+        self.ff.cmd("WebDriver:ElementSendKeys", {"id": self.ref[ELEM], "text": os.path.abspath(caminho)}, espera=300)
+
+    def escrever(self, texto):
+        """Troca todo o texto de uma caixa editável (emoji e quebra de linha incluídos)."""
+        self._js("""const e=arguments[0]; e.focus();
+            const s=getSelection(), r=document.createRange(); r.selectNodeContents(e); s.removeAllRanges(); s.addRange(r);
+            document.execCommand('delete'); document.execCommand('insertText', false, arguments[1]);""", texto)
+
+
+class Firefox:
+    """Cliente mínimo do Marionette (o controle remoto que já vem no Firefox)."""
+
+    def __init__(self, perfil, porta=PORTA):
+        if perfil_em_uso(perfil):
+            raise Falha("aberto", "O Firefox do checkpointfatos está aberto. Feche essa janela para o robô poder postar.")
+        with socket.socket() as s:
+            if s.connect_ex(("127.0.0.1", porta)) == 0:
+                raise Falha("erro", f"A porta {porta} já está em uso por outro programa.")
+        self.n, self.buf, self.sock, self.aba = 0, b"", None, None
+        self.proc = subprocess.Popen([FIREFOX, "-marionette", "-no-remote", "--profile", perfil],
+                                     startupinfo=self._minimizado())
+        try:
+            fim = time.time() + 60
+            while True:
+                try:
+                    self.sock = socket.create_connection(("127.0.0.1", porta), timeout=5)
+                    self.sock.settimeout(60)
+                    self._ler()
+                    break
+                except OSError:
+                    if self.sock:
+                        self.sock.close()
+                        self.sock = None
+                    if time.time() > fim:
+                        raise Falha("erro", "O Firefox não abriu para o robô.")
+                    time.sleep(0.5)
+            self.cmd("WebDriver:NewSession", {"pageLoadStrategy": "eager", "timeouts": {"pageLoad": 60000, "script": 30000}})
+            self.cmd("WebDriver:MinimizeWindow")
+            # trabalha numa aba própria (na janela já minimizada) e deixa as abas da pessoa como estavam
+            self.aba = self.cmd("WebDriver:NewWindow", {"type": "tab", "focus": False})["handle"]
+            self.cmd("WebDriver:SwitchToWindow", {"handle": self.aba, "focus": True})
+        except BaseException:
+            self.fechar()
+            raise
+
+    @staticmethod
+    def _minimizado():
+        si = subprocess.STARTUPINFO()
+        si.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+        si.wShowWindow = 7  # SW_SHOWMINNOACTIVE
+        return si
+
+    def _ler(self):
+        while b":" not in self.buf:
+            self._mais()
+        tam, resto = self.buf.split(b":", 1)
+        self.buf = resto
+        while len(self.buf) < int(tam):
+            self._mais()
+        msg, self.buf = self.buf[:int(tam)], self.buf[int(tam):]
+        return json.loads(msg)
+
+    def _mais(self):
+        d = self.sock.recv(65536)
+        if not d:
+            raise ConnectionError("o Firefox foi fechado no meio")
+        self.buf += d
+
+    def cmd(self, nome, params=None, espera=90):
+        self.n += 1
+        self.sock.settimeout(espera)
+        corpo = json.dumps([0, self.n, nome, params or {}]).encode()
+        self.sock.sendall(str(len(corpo)).encode() + b":" + corpo)
+        try:
+            while True:
+                _, i, erro, r = self._ler()
+                if i == self.n:
+                    break
+        except TimeoutError:
+            raise ErroSite(f"o Firefox não respondeu a {nome}") from None
+        if erro:
+            raise ErroSite(f"{erro.get('error')}: {erro.get('message', '')}"[:300])
+        return r
+
+    def js(self, script, *args):
+        return self.cmd("WebDriver:ExecuteScript", {"script": script, "args": list(args)})["value"]
+
+    def ir(self, url):
+        self.cmd("WebDriver:Navigate", {"url": url})
+
+    @property
+    def url(self):
+        return self.cmd("WebDriver:GetCurrentURL")["value"]
+
+    def todos(self, css):
+        return [Elemento(self, r) for r in self.cmd("WebDriver:FindElements", {"using": "css selector", "value": css})]
+
+    def achar(self, css, visivel=True):
+        """Primeiro elemento (visível) ou None; página trocando no meio conta como 'ainda não'."""
+        try:
+            for e in self.todos(css):
+                if not visivel or e.visivel():
+                    return e
+        except ErroSite:
+            pass
+        return None
+
+    def precisa(self, css, segundos=30, visivel=True, nome=None):
+        e = esperar(lambda: self.achar(css, visivel), segundos)
+        if not e:
+            raise ErroSite(f"não apareceu {nome or css}")
+        return e
+
+    def foto(self, destino):
+        import base64
+        r = self.cmd("WebDriver:TakeScreenshot", {"full": False}, espera=15)
+        with open(destino, "wb") as f:
+            f.write(base64.b64decode(r["value"]))
+
+    def fechar(self):
+        """Fecha só o Firefox que o robô abriu."""
+        try:
+            if self.aba:
+                self.cmd("WebDriver:CloseWindow", espera=10)
+        except Exception:  # noqa: BLE001
+            pass
+        try:
+            self.cmd("Marionette:Quit", {"flags": ["eAttemptQuit"]}, espera=20)
+        except Exception:  # noqa: BLE001
+            pass
+        try:
+            self.proc.wait(25)
+        except subprocess.TimeoutExpired:
+            self.proc.terminate()
+        if self.sock:
+            self.sock.close()
+
+
+def esperar(cond, segundos, passo=1.0):
+    fim = time.time() + segundos
+    while time.time() < fim:
+        r = cond()
+        if r:
+            return r
+        time.sleep(passo)
+    return None
+
+
+def checar_verificacao(ff):
+    if re.search(r"/challenge/|/sorry/", ff.url) or ff.achar('iframe[src*="captcha"], [class*="captcha" i], [id*="captcha" i]'):
+        raise Falha("verificacao", "O site pediu uma verificação. Abra o Firefox do checkpointfatos e resolva por lá.")
+
+
+def exigir_conta(conta):
+    if CONTA not in re.sub(r"[^a-z0-9]", "", (conta or "").lower()):
+        raise Falha("conta", f"A conta aberta é '{conta or 'desconhecida'}', não a do Checkpoint Fatos. Nada foi postado.")
+
+
+def junto(t):
+    return re.sub(r"\s+", "", t or "")
+
+
+# ---------------------------------------------------------------- YouTube
+def yt_conta(ff):
+    ff.ir(URL["yt_studio"])
+
+    def pronto():
+        if "accounts.google.com" in ff.url:
+            return ("login", "")
+        n = ff.achar("#entity-name")
+        t = n.texto() if n else ""
+        return ("ok", t) if t else None
+    r = esperar(pronto, 45)
+    if r and r[0] == "ok":
+        return r[1]
+    checar_verificacao(ff)
+    if r:
+        raise Falha("login", "O YouTube não está logado no Firefox do checkpointfatos.")
+    raise Falha("erro", "O YouTube Studio não abriu direito.")
+
+
+def yt_postar(ff, job, estado):
+    conta = yt_conta(ff)
+    exigir_conta(conta)
+    ff.ir(URL["yt_envio"])
+    ff.precisa('input[type="file"]', 60, visivel=False, nome="o campo de vídeo do YouTube").arquivo(job["video"])
+    caixa_t = ff.precisa("#title-textarea #textbox", 120, nome="o campo de título")
+    time.sleep(3)  # o Studio preenche o título com o nome do arquivo; espera para não ser sobrescrito
+    titulo = job["titulo"][:100].strip()
+    descricao = re.sub(r"[<>]", "", job["descricao"])[:4900].strip()
+    caixa_t.escrever(titulo)
+    caixa_d = ff.precisa("#description-textarea #textbox", nome="o campo de descrição")
+    caixa_d.escrever(descricao)
+    time.sleep(1)
+    if junto(caixa_t.texto()) != junto(titulo) or junto(caixa_d.texto()) != junto(descricao):
+        raise Falha("erro", "O título ou a descrição não entraram como esperado. Nada foi publicado.")
+    ff.precisa('tp-yt-paper-radio-button[name="VIDEO_MADE_FOR_KIDS_NOT_MFK"]', nome="a opção 'não é para crianças'").clicar()
+    priv = {"publico": "PUBLIC", "nao_listado": "UNLISTED", "privado": "PRIVATE"}[job.get("privacidade") or "publico"]
+    css_priv = f'tp-yt-paper-radio-button[name="{priv}"]'
+    for _ in range(6):
+        if ff.achar(css_priv):
+            break
+        ff.precisa("#next-button", nome="o botão Próximo").clicar()
+        time.sleep(1.5)
+    ff.precisa(css_priv, nome="a visibilidade").clicar()
+
+    def subiu():  # espera o arquivo subir inteiro antes de publicar e fechar
+        checar_verificacao(ff)
+        p = ff.achar("ytcp-video-upload-progress .progress-label")
+        t = p.texto() if p else ""
+        return t and not re.search(r"enviando|carregando|uploading", t, re.I)
+    if not esperar(subiu, 900, 3):
+        raise Falha("erro", "O envio do arquivo para o YouTube não terminou. Nada foi publicado.")
+    a = ff.achar(".video-url-fadeable a")
+    link = (a.attr("href") if a else "") or ""
+    botao = ff.precisa("#done-button", nome="o botão Publicar")
+    if not esperar(botao.liberado, 60):
+        raise Falha("erro", "O botão Publicar do YouTube não liberou. Nada foi publicado.")
+    if job.get("ensaio"):
+        return {"conta": conta, "link": link}
+    estado["clicou"] = True
+    botao.clicar()
+    if not esperar(lambda: ff.achar("ytcp-video-share-dialog, ytcp-uploads-still-processing-dialog")
+                   or not ff.achar("#done-button"), 90):
+        raise Falha("conferir", "Cliquei em Publicar, mas o YouTube não confirmou. Confira no canal.")
+    time.sleep(4)
+    return {"conta": conta, "link": link}
+
+
+# ---------------------------------------------------------------- TikTok
+def tt_conta(ff):
+    ff.ir(URL["tt_inicio"])
+
+    def pronto():
+        for a in ff.todos('a[data-e2e="nav-profile"], [data-e2e="nav-profile"] a'):
+            m = re.search(r"/@([\w.]+)", a.attr("href") or "")
+            if m:
+                return m.group(1)
+        return "?login" if ff.achar('#header-login-button, #top-right-action-bar-login-button, '
+                                    '[data-e2e="top-login-button"], [data-e2e="nav-login-button"]') else None
+    r = esperar(pronto, 45)
+    if r and r != "?login":
+        return r
+    checar_verificacao(ff)
+    if r:
+        raise Falha("login", "O TikTok não está logado no Firefox do checkpointfatos.")
+    raise Falha("erro", "O TikTok não abriu direito ou não mostrou a conta.")
+
+
+def tt_postar(ff, job, estado):
+    conta = tt_conta(ff)
+    exigir_conta(conta)
+    ff.ir(URL["tt_envio"])
+    ff.precisa('input[type="file"]', 60, visivel=False, nome="o campo de vídeo do TikTok").arquivo(job["video"])
+    css_ed = '[contenteditable="true"]'
+    ff.precisa(css_ed, 120, nome="a legenda do TikTok")
+    time.sleep(4)
+    editor = ff.precisa(css_ed, nome="a legenda do TikTok")
+    descricao = job["descricao"][:2100].strip()
+    editor.escrever(descricao)
+    time.sleep(1.5)
+    if junto(editor.texto()) != junto(descricao):
+        raise Falha("erro", "A legenda do TikTok não entrou como esperado. Nada foi publicado.")
+    botao = ff.precisa('[data-e2e="post_video_button"]', 60, nome="o botão Publicar do TikTok")
+
+    def liberado():
+        checar_verificacao(ff)
+        return botao.liberado()
+    if not esperar(liberado, 900, 3):
+        raise Falha("erro", "O envio do arquivo para o TikTok não terminou. Nada foi publicado.")
+    if job.get("ensaio"):
+        return {"conta": conta, "link": ""}
+    antes = ff.url
+    estado["clicou"] = True
+    botao.clicar()
+    if not esperar(lambda: ff.url != antes and "/upload" not in ff.url, 90, 2):
+        checar_verificacao(ff)
+        raise Falha("conferir", "Cliquei em Publicar, mas o TikTok não confirmou. Confira no perfil.")
+    time.sleep(3)
+    return {"conta": conta, "link": f"https://www.tiktok.com/@{conta}"}
+
+
+def executar(acao, rede, job=None, perfil=None):
+    job, estado, ff = job or {}, {"clicou": False}, None
+    os.makedirs(PASTA, exist_ok=True)
+    try:
+        ff = Firefox(perfil or achar_perfil())
+        if acao == "conferir":
+            conta = {"youtube": yt_conta, "tiktok": tt_conta}[rede](ff)
+            exigir_conta(conta)
+            r = {"ok": True, "conta": conta}
+        else:
+            r = {"ok": True, **{"youtube": yt_postar, "tiktok": tt_postar}[rede](ff, job, estado)}
+    except Exception as exc:  # noqa: BLE001
+        tipo = exc.tipo if isinstance(exc, Falha) else "erro"
+        msg = str(exc) if isinstance(exc, Falha) else f"O site mudou ou demorou: {str(exc).splitlines()[0][:200] if str(exc) else type(exc).__name__}"
+        # depois do clique em Publicar, qualquer dúvida vira "conferir": repetir sozinho poderia postar em dobro
+        r = {"ok": False, "tipo": "conferir" if estado["clicou"] else tipo, "erro": msg}
+        if ff:
+            try:
+                ff.foto(os.path.join(PASTA, f"erro-{rede}.png"))  # só no PC, para consertar o robô
+            except Exception:  # noqa: BLE001
+                pass
+    finally:
+        if ff:
+            ff.fechar()
+    return r
+
+
+if __name__ == "__main__":
+    trabalho = json.load(open(sys.argv[3], encoding="utf-8")) if sys.argv[1] == "postar" else None
+    print(json.dumps(executar(sys.argv[1], sys.argv[2], trabalho), ensure_ascii=True))

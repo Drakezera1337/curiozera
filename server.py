@@ -420,7 +420,7 @@ def gerar_do_dia(data, evitar=()):
     reaproveitar = (antes.get("id") == item["id"] and antes.get("numero") == numero
                     and antes.get("mp4") and os.path.isfile(antes["mp4"]))
     registrar(data, status="gerando", id=item["id"], gancho=sem_marca(item["gancho"]), numero=numero,
-              legenda=legenda(item), titulo_yt=titulo_youtube(item), erro=None)
+              legenda=legenda(item), titulo_yt=titulo_youtube(item), erro=None, textos={}, redes={})
     print(f"[dia {data}] gerando '{item['id']}' (#{numero})")
     try:
         if reaproveitar:  # o render ja deu certo antes; so o envio falhou
@@ -464,6 +464,100 @@ def postar_do_dia(data):
         traceback.print_exc()
         registrar(data, status="erro_post", erro=str(exc)[:500])
         avisar("⚠️ Curiozera: não postou", str(exc)[:150], tag="erro")
+
+
+# ---------------------------------------------------------------- YouTube e TikTok (robo.py, no Firefox do checkpointfatos)
+REDES = {"youtube": "YouTube", "tiktok": "TikTok"}
+_robo = threading.Lock()      # um envio de cada vez
+
+
+def rodar_robo(acao, rede, job=None):
+    """Roda o robo.py num processo separado e devolve o resultado dele."""
+    import subprocess
+    pasta = os.path.join(BASE_DIR, ".robo")
+    os.makedirs(pasta, exist_ok=True)
+    cmd = [os.path.join(os.path.dirname(sys.executable), "python.exe"), "-X", "utf8", os.path.join(BASE_DIR, "robo.py"), acao, rede]
+    if job:
+        arq = os.path.join(pasta, f"job-{rede}.json")
+        with open(arq, "w", encoding="utf-8") as f:
+            json.dump(job, f, ensure_ascii=False)
+        cmd.append(arq)
+    with _robo:
+        r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                           creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    try:
+        res = json.loads(r.stdout.strip().splitlines()[-1])
+    except (IndexError, ValueError):
+        print(f"[robo] saida inesperada: {r.stdout[-300:]} {r.stderr[-800:]}")
+        # sem resposta nao da para saber se publicou: na duvida, nao repete
+        res = {"ok": False, "tipo": "conferir" if job and not job.get("ensaio") else "erro", "erro": "O robô parou no meio."}
+    print(f"[robo] {acao} {rede}: {res}")
+    return res
+
+
+def registrar_rede(data, rede, **campos):
+    def f(d):
+        dia(d, data).setdefault("redes", {}).setdefault(rede, {}).update(campos)
+    mudar(f)
+    publicar_gist()
+
+
+def textos_da_rede(info, rede):
+    """Título e descrição: os editados no app ou, se não houver, os automáticos."""
+    t = (info.get("textos") or {}).get(rede) or {}
+    return {"titulo": t.get("titulo") or info.get("titulo_yt") or info.get("gancho") or "",
+            "descricao": t.get("descricao") or info.get("legenda") or "",
+            "privacidade": t.get("privacidade") or "publico"}
+
+
+def reservar_rede(data, rede):
+    """Marca 'postando' de forma atômica: dois cliques (ou clique + horário) nunca postam em dobro."""
+    def f(d):
+        r = dia(d, data).setdefault("redes", {}).setdefault(rede, {})
+        if r.get("status") in ("postando", "postado"):
+            return False
+        r.update(status="postando", erro=None, tentado_em=time.time())
+        return True
+    return mudar(f)
+
+
+def postar_rede(data, rede):
+    """Já reservado por reservar_rede()."""
+    info = dia(ler_dados(), data)
+    publicar_gist()
+    video = os.path.join(BASE_DIR, "video", "saida", f"{data}.mp4")
+    if not os.path.exists(video):
+        res = {"ok": False, "tipo": "erro", "erro": "O arquivo do vídeo não está mais no PC."}
+    else:
+        res = rodar_robo("postar", rede, {"video": video, **textos_da_rede(info, rede)})
+    if res.get("ok"):
+        registrar_rede(data, rede, status="postado", link=res.get("link") or None, erro=None, postado_em=time.time())
+        avisar(f"✅ Postado no {REDES[rede]}", info.get("gancho", ""), tag=f"{rede}-{data}")
+        return
+    tipo = res.get("tipo")
+    estado = {"aberto": "esperando", "conferir": "conferir"}.get(tipo, "erro")
+    ja_avisou = (info.get("redes", {}).get(rede) or {}).get("avisado") == tipo
+    registrar_rede(data, rede, status=estado, erro=res.get("erro"), avisado=tipo)
+    if not ja_avisou:
+        avisar(f"⚠️ {REDES[rede]}: " + ("confira o post" if tipo == "conferir" else "ainda não postou"),
+               res.get("erro", "")[:150], tag=f"{rede}-{data}")
+
+
+def redes_pendentes(d, data, hm):
+    """Redes ligadas em que o vídeo aprovado de hoje ainda precisa sair (na hora, ou esperando o Firefox fechar)."""
+    info = d.get("dias", {}).get(data, {})
+    if not (HORA_POSTAR <= hm < HORA_LIMITE) or info.get("status") not in ("aprovado", "postando", "postado", "erro_post"):
+        return []
+    saida = []
+    for rede in REDES:
+        ligada = d.get("robo", {}).get(rede)          # momento em que você ligou a rede
+        r = info.get("redes", {}).get(rede) or {}
+        # só o que foi aprovado DEPOIS de ligar: nunca reposta o que você já subiu na mão
+        if not ligada or (info.get("aprovado_em") or 0) < ligada:
+            continue
+        if not r.get("status") or (r["status"] == "esperando" and time.time() - r.get("tentado_em", 0) > 300):
+            saida.append(rede)
+    return saida
 
 
 def aplicar_decisao(data, acao):
@@ -530,7 +624,8 @@ def estado_publico():
     return {
         "hoje": hoje(),
         "dias": [{"data": k, **{c: dias[k].get(c) for c in ("status", "id", "gancho", "numero", "legenda",
-                                                            "titulo_yt", "video", "link", "erro", "video_apagado")}} for k in ordem],
+                                                            "titulo_yt", "video", "link", "erro", "video_apagado", "redes")}} for k in ordem],
+        "robo": [r for r in REDES if d.get("robo", {}).get(r)],
         "restantes": restantes(d),
         "proximos": proximos(d),
         "horarios": {"gerar": HORA_GERAR, "vespera": HORA_VESPERA, "postar": HORA_POSTAR},
@@ -619,6 +714,10 @@ def laco():
                        acoes=True, data=data)
             elif st == "aprovado" and HORA_POSTAR <= hm < HORA_LIMITE:
                 postar_do_dia(data)
+            if d.get("ativo", True) and not _robo.locked():
+                for rede in redes_pendentes(ler_dados(), data, hm):
+                    if reservar_rede(data, rede):
+                        threading.Thread(target=postar_rede, args=(data, rede), daemon=True).start()
             if hm == "03:00":
                 renovar_token_ig()
                 limpar_videos_velhos()
@@ -688,8 +787,10 @@ class Handler(SimpleHTTPRequestHandler):
             for x in est["dias"]:  # no PC o video toca do arquivo local
                 if os.path.exists(os.path.join(BASE_DIR, "video", "saida", f"{x['data']}.mp4")):
                     x["video_local"] = f"/video/saida/{x['data']}.mp4"
+                x["textos"] = {r: textos_da_rede(d["dias"][x["data"]], r) for r in REDES}
             est["config"] = {"github": bool(d.get("github_token")), "gist": d.get("gist_id"),
                              "instagram": d.get("ig_usuario"), "ativo": d.get("ativo", True),
+                             "robo": {r: bool(d.get("robo", {}).get(r)) for r in REDES},
                              "push": os.path.exists(PUSH_PEM) and bool(carregar_webpush()),
                              "aparelhos": [i.get("aparelho", "?") for i in d.get("push_celulares", [])]}
             return self._json(est)
@@ -706,8 +807,54 @@ class Handler(SimpleHTTPRequestHandler):
             return super().do_GET()
         return self.send_error(404)
 
+    def _rede(self, acao, b):
+        """ligar | conferir | textos | ensaio | postar | marcar  (YouTube e TikTok)"""
+        rede, data = b.get("rede"), b.get("data")
+        if rede not in REDES:
+            return {"ok": False, "erro": "rede desconhecida"}
+        if acao == "ligar":
+            def f(d):
+                d.setdefault("robo", {})[rede] = time.time() if b.get("ligar") else None
+            mudar(f)
+            publicar_gist()
+            return {"ok": True}
+        if acao == "conferir":
+            return rodar_robo("conferir", rede)
+        info = ler_dados().get("dias", {}).get(data)
+        if not info:
+            return {"ok": False, "erro": "dia não encontrado"}
+        if acao == "marcar":  # você conferiu na rede: postou ou não postou
+            registrar_rede(data, rede, status="postado" if b.get("postado") else "erro",
+                           erro=None if b.get("postado") else "Marcado por você como não postado.")
+            return {"ok": True}
+        if b.get("textos"):
+            t = {k: str(b["textos"].get(k) or "").strip() for k in ("titulo", "descricao", "privacidade")}
+            if t["privacidade"] not in ("publico", "nao_listado", "privado"):
+                t["privacidade"] = "publico"
+
+            def g(d):
+                dia(d, data).setdefault("textos", {})[rede] = t
+            mudar(g)
+            info = ler_dados()["dias"][data]
+        if acao == "textos":
+            return {"ok": True}
+        if info.get("status") in ("gerando", "subindo", "trocando", "erro"):
+            return {"ok": False, "erro": "O vídeo desse dia ainda não está pronto."}
+        if acao == "ensaio":
+            video = os.path.join(BASE_DIR, "video", "saida", f"{data}.mp4")
+            return rodar_robo("postar", rede, {"video": video, **textos_da_rede(info, rede), "ensaio": True})
+        if acao == "postar":
+            if not reservar_rede(data, rede):
+                return {"ok": False, "erro": f"Esse vídeo já foi (ou está indo) para o {REDES[rede]}."}
+            threading.Thread(target=postar_rede, args=(data, rede), daemon=True).start()
+            return {"ok": True}
+        return {"ok": False, "erro": "ação desconhecida"}
+
     def do_POST(self):
         caminho = urllib.parse.urlparse(self.path).path
+        origem = self.headers.get("Origin")  # um site qualquer aberto no navegador não pode mandar postar
+        if origem and origem not in (f"http://localhost:{PORT}", f"http://127.0.0.1:{PORT}"):
+            return self.send_error(403)
         b = self._corpo()
         try:
             if caminho == "/api/acao":
@@ -723,6 +870,8 @@ class Handler(SimpleHTTPRequestHandler):
                     d["ativo"] = bool(b.get("ativo"))
                 mudar(f)
                 return self._json({"ok": True})
+            if caminho.startswith("/api/rede/"):
+                return self._json(self._rede(caminho.rsplit("/", 1)[-1], b))
             if caminho == "/api/gerar-agora":
                 data = hoje()
                 if ler_dados().get("dias", {}).get(data, {}).get("status"):
@@ -782,6 +931,9 @@ def main():
                 info["erro"] = "o PC desligou no meio da geração"
             if info.get("status") == "postando":
                 info["status"] = "aprovado"
+            for r in (info.get("redes") or {}).values():  # pode ter publicado antes de desligar: não repete
+                if r.get("status") == "postando":
+                    r.update(status="conferir", erro="O PC desligou no meio do envio. Confira se o vídeo saiu.")
     mudar(f)
     threading.Thread(target=laco, daemon=True).start()
     d = ler_dados()

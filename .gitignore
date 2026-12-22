@@ -12,3 +12,6 @@ video/saida/
 pauta/novo/*.json
 marca/snap*/
 marca/.hyperframes/
+
+# Robô do YouTube/TikTok: arquivos de trabalho e fotos de erro (só no PC)
+.robo/

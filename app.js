@@ -77,8 +77,62 @@ function cardDia(d, grande) {
     ${d.erro && d.status?.startsWith('erro') ? `<p class="muted">Erro: ${esc(d.erro)}</p>` : ''}
     ${d.link ? `<p><a href="${esc(d.link)}" target="_blank" rel="noopener">Ver no Instagram ↗</a></p>` : ''}
     <div class="botoes">${botoes.join('')}</div>
+    ${grande ? blocoRedes(d) : ''}
     ${d.legenda && grande ? `<details><summary>Legenda do post</summary><pre>${esc(d.legenda)}</pre></details>` : ''}
   </div>`;
+}
+
+// ---------------------------------------------------------------- YouTube e TikTok (robô no Firefox do PC)
+const REDES = { youtube: 'YouTube', tiktok: 'TikTok' };
+const ST_REDE = { postando: '📤 enviando…', postado: '🎉 postado', esperando: '⏳ esperando o Firefox do checkpointfatos fechar',
+  conferir: '🔎 confira se saiu', erro: '⚠️ não postou' };
+const pronto = (d) => ['aguardando', 'aprovado', 'postando', 'postado', 'erro_post', 'pulado'].includes(d.status);
+
+function blocoRedes(d) {
+  if (!pronto(d)) return '';
+  const linhas = Object.entries(REDES).map(([r, nome]) => {
+    const x = d.redes?.[r] || {};
+    const estado = ST_REDE[x.status] || (S.estado?.robo?.includes(r) ? 'sai sozinho depois de aprovado' : 'manual');
+    const cab = `<b>${nome}</b> <span class="muted">· ${esc(estado)}</span>${x.link ? ` · <a href="${esc(x.link)}" target="_blank" rel="noopener">abrir ↗</a>` : ''}
+      ${x.erro ? `<p class="muted">${esc(x.erro)}</p>` : ''}`;
+    if (!NO_PC || !d.video_local) return `<div class="rede">${cab}</div>`;
+    const t = d.textos?.[r] || {};
+    const op = (v, n) => `<option value="${v}" ${t.privacidade === v ? 'selected' : ''}>${n}</option>`;
+    const ocupado = ['postando', 'postado'].includes(x.status);
+    return `<div class="rede" data-rede="${r}">${cab}
+      ${x.status === 'conferir' ? '<div class="linha2"><button class="btn sim" data-rd="saiu">Saiu, sim</button><button class="btn" data-rd="naosaiu">Não saiu</button></div>' : ''}
+      ${ocupado ? '' : `<details><summary>Título, descrição e postar agora</summary>
+        ${r === 'youtube' ? `<label>Título (até 100)</label><input data-c="titulo" maxlength="100" value="${esc(t.titulo)}">` : ''}
+        <label>${r === 'youtube' ? 'Descrição' : 'Legenda'}</label><textarea data-c="descricao" rows="9">${esc(t.descricao)}</textarea>
+        ${r === 'youtube' ? `<label>Visibilidade</label><select data-c="privacidade">${op('publico', 'Público')}${op('nao_listado', 'Não listado')}${op('privado', 'Privado')}</select>` : ''}
+        <div class="botoes"><button class="btn" data-rd="textos">💾 Salvar textos</button>
+        <div class="linha2"><button class="btn" data-rd="ensaio">🧪 Ensaio (não publica)</button><button class="btn sim" data-rd="postar">📤 Postar agora</button></div></div></details>`}
+    </div>`;
+  }).join('');
+  return `<div class="redes">${linhas}</div>`;
+}
+
+async function acaoRede(botao) {
+  const caixa = botao.closest('[data-rede]'), rede = caixa.dataset.rede;
+  const data = botao.closest('[data-data]')?.dataset.data, qual = botao.dataset.rd, nome = REDES[rede];
+  const campo = (c) => caixa.querySelector(`[data-c="${c}"]`)?.value;
+  const body = { rede, data };
+  if (['textos', 'ensaio', 'postar'].includes(qual)) body.textos = { titulo: campo('titulo'), descricao: campo('descricao'), privacidade: campo('privacidade') };
+  if (qual === 'postar' && !confirm(`Publicar este vídeo agora no ${nome}?`)) return;
+  if (qual === 'naosaiu' && !confirm(`Conferiu no ${nome} e o vídeo não está lá?`)) return;
+  if (qual === 'ligar') body.ligar = !S.estado.config.robo[rede];
+  if (['saiu', 'naosaiu'].includes(qual)) body.postado = qual === 'saiu';
+  const caminho = ['saiu', 'naosaiu'].includes(qual) ? 'marcar' : qual;
+  if (['ensaio', 'conferir'].includes(qual)) toast(qual === 'ensaio' ? 'Ensaiando… pode levar alguns minutos' : 'Conferindo a conta…');
+  botao.disabled = true;
+  try {
+    const r = await api(`rede/${caminho}`, { body });
+    toast(!r.ok ? r.erro : { textos: 'Textos salvos', ensaio: `Ensaio ok na conta ${r.conta}. Nada foi publicado`, postar: `Enviando para o ${nome}…`,
+      conferir: `✅ ${nome}: ${r.conta}`, ligar: body.ligar ? `${nome} ligado` : `${nome} desligado`, marcar: 'Anotado' }[caminho]);
+  } catch (err) { toast(`Não deu: ${err.message}`); }
+  botao.disabled = false;
+  document.activeElement?.blur();
+  carregar();
 }
 
 function telaHoje() {
@@ -150,6 +204,10 @@ function telaAjustes() {
     <div class="card"><h2>2. Instagram</h2>
       <p class="muted">${c.instagram ? `✅ @${esc(c.instagram)}` : 'developers.facebook.com → seu app → Configuração da API com login do Instagram → Gerar token da @checkpointfatos → cole aqui:'}</p>
       <input id="tokenIg" placeholder="IGAA…" autocomplete="off"><div class="botoes"><button class="btn amarelo" id="salvarIg">Conectar Instagram</button></div></div>
+    <div class="card"><h2>YouTube e TikTok</h2>
+      <p class="muted">O robô abre o Firefox do perfil <b>checkpointfatos</b> minimizado, posta e fecha. Faça o login nesse perfil e deixe a janela dele fechada na hora de postar. Ligado: o vídeo que você aprovar sai sozinho às ${esc(S.estado?.horarios?.postar)}.</p>
+      ${Object.entries(REDES).map(([r, nome]) => `<div class="rede" data-rede="${r}"><b>${nome}</b> <span class="muted">· ${c.robo?.[r] ? '✅ ligado' : 'desligado'}</span>
+        <div class="linha2"><button class="btn" data-rd="conferir">Conferir conta</button><button class="btn ${c.robo?.[r] ? 'perigo' : 'sim'}" data-rd="ligar">${c.robo?.[r] ? 'Desligar' : 'Ligar'}</button></div></div>`).join('')}</div>
     <div class="card"><h2>3. Celular</h2>
       <p class="muted">Abra no celular, leia este QR e ative as notificações.</p>
       <div class="botoes"><button class="btn amarelo" id="qr" ${c.gist ? '' : 'disabled'}>Mostrar QR code</button></div>
@@ -165,12 +223,19 @@ function telaAjustes() {
 function desenhar() {
   document.querySelectorAll('.abas button').forEach((b) => b.classList.toggle('ativa', b.dataset.aba === S.aba));
   const app = $('#app');
+  // não apaga o que está sendo digitado nem fecha o formulário aberto (a tela se atualiza sozinha)
+  if (app.contains(document.activeElement) && document.activeElement.matches('input,textarea,select')) return;
+  const abertos = [...app.querySelectorAll('.rede details[open]')].map((x) => x.closest('[data-data]').dataset.data + x.closest('[data-rede]').dataset.rede);
   const videoTocando = app.querySelector('video:not([paused])');
   if ((S.aba === 'hoje' || S.aba === 'dia') && videoTocando && !videoTocando.paused) return; // não interrompe o vídeo
   app.innerHTML = S.aba === 'hoje' ? telaHoje() : S.aba === 'historico' ? telaHistorico() : S.aba === 'proximos' ? telaProximos() : S.aba === 'dia' ? telaDia() : telaAjustes();
   app.querySelectorAll('[data-abrir]').forEach((el) => {
     el.onclick = (ev) => { if (ev.target.closest('a')) return; S.aba = 'dia'; S.dia = el.dataset.abrir; desenhar(); };
   });
+  app.querySelectorAll('.rede details').forEach((x) => {
+    x.open = abertos.includes(x.closest('[data-data]').dataset.data + x.closest('[data-rede]').dataset.rede);
+  });
+  app.querySelectorAll('[data-rd]').forEach((b) => { b.onclick = () => acaoRede(b); });
   app.querySelectorAll('[data-acao]').forEach((b) => {
     b.onclick = () => {
       const data = b.closest('[data-data]').dataset.data;
