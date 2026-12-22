@@ -30,7 +30,8 @@ PORTA = 2828           # porta padrão do Marionette, só em 127.0.0.1 e só enq
 CONTA = "checkpoint"   # o nome da conta logada precisa conter isto
 
 URL = {"yt_studio": "https://studio.youtube.com/", "yt_envio": "https://www.youtube.com/upload",
-       "tt_inicio": "https://www.tiktok.com/tiktokstudio", "tt_envio": "https://www.tiktok.com/tiktokstudio/upload?from=webapp"}
+       "tt_inicio": "https://www.tiktok.com/tiktokstudio", "tt_lista": "https://www.tiktok.com/tiktokstudio/content",
+       "tt_envio": "https://www.tiktok.com/tiktokstudio/upload?from=webapp"}
 ELEM = "element-6066-11e4-a52e-4f735466cecf"
 
 
@@ -316,8 +317,11 @@ def yt_postar(ff, job, estado):
         return {"conta": conta, "link": link}
     estado["clicou"] = True
     botao.clicar()
-    if not esperar(lambda: ff.achar("ytcp-video-share-dialog, ytcp-uploads-still-processing-dialog")
-                   or not ff.achar("#done-button"), 90):
+
+    def confirmou():  # "Vídeo publicado" ou "Processando vídeo ... antes de ficar público"
+        return (ff.js("return /processando v[ií]deo|v[ií]deo publicado|video processing|video published/i"
+                      ".test(document.body.innerText)") or not ff.achar("#done-button"))
+    if not esperar(confirmou, 90):
         raise Falha("conferir", "Cliquei em Publicar, mas o YouTube não confirmou. Confira no canal.")
     time.sleep(4)
     return {"conta": conta, "link": link}
@@ -344,16 +348,34 @@ def tt_conta(ff):
     raise Falha("erro", "O TikTok Studio não abriu direito ou não mostrou a conta.")
 
 
+def tt_video(ff, descricao):
+    """Link do vídeo com esta legenda na lista de publicações do Studio (ou None)."""
+    try:
+        for a in ff.todos('a[href*="/video/"]'):
+            t = junto(a.texto())
+            if len(t) >= 15 and t[:25] == junto(descricao)[:25]:
+                h = a.attr("href")
+                return h if h.startswith("http") else "https://www.tiktok.com" + h
+    except ErroSite:
+        pass
+    return None
+
+
 def tt_postar(ff, job, estado):
     conta = tt_conta(ff)
     exigir_conta(conta)
+    descricao = job["descricao"][:2100].strip()
+    if not job.get("ensaio"):
+        ff.ir(URL["tt_lista"])
+        ja = esperar(lambda: tt_video(ff, descricao), 15, 2)
+        if ja:  # uma tentativa anterior já tinha publicado: não posta em dobro
+            return {"conta": conta, "link": ja}
     ff.ir(URL["tt_envio"])
     ff.precisa('input[type="file"]', 60, visivel=False, nome="o campo de vídeo do TikTok").arquivo(job["video"])
     css_ed = '[contenteditable="true"]'
     ff.precisa(css_ed, 120, nome="a legenda do TikTok")
     time.sleep(4)
     editor = ff.precisa(css_ed, nome="a legenda do TikTok")
-    descricao = job["descricao"][:2100].strip()
     editor.escrever(descricao)
     time.sleep(1.5)
     if junto(editor.texto()) != junto(descricao):
@@ -370,23 +392,27 @@ def tt_postar(ff, job, estado):
     antes = ff.url
     estado["clicou"] = True
     botao.clicar()
-    if not esperar(lambda: ff.url != antes and "/upload" not in ff.url, 90, 2):
+
+    def publicou():
+        if ff.url != antes and "/upload" not in ff.url:
+            return True
+        # "Continuar publicando?": as verificações opcionais ainda não acabaram; segue como no clique manual
+        for e in ff.todos('button'):
+            if re.fullmatch(r"publicar agora|post now", e.texto(), re.I) and e.visivel():
+                e.clicar()
+                break
+        return False
+
+    def publicou_seguro():
+        try:
+            return publicou()
+        except ErroSite:   # a página trocou no meio da leitura
+            return False
+    if not esperar(publicou_seguro, 120, 2):
         checar_verificacao(ff)
         raise Falha("conferir", "Cliquei em Publicar, mas o TikTok não confirmou. Confira no perfil.")
-    link = f"https://www.tiktok.com/@{conta}"
-
-    def do_video():  # o link do vídeo só vale se a legenda for a deste post
-        for a in ff.todos('a[href*="/video/"]'):
-            if junto(descricao)[:25] in junto(a.texto()):
-                return a.attr("href")
-        return None
-    try:
-        h = esperar(do_video, 20, 2)
-    except ErroSite:
-        h = None
-    if h:
-        link = h if h.startswith("http") else "https://www.tiktok.com" + h
-    return {"conta": conta, "link": link}
+    link = esperar(lambda: tt_video(ff, descricao), 25, 2)
+    return {"conta": conta, "link": link or f"https://www.tiktok.com/@{conta}"}
 
 
 def executar(acao, rede, job=None, perfil=None):
