@@ -30,7 +30,7 @@ PORTA = 2828           # porta padrão do Marionette, só em 127.0.0.1 e só enq
 CONTA = "checkpoint"   # o nome da conta logada precisa conter isto
 
 URL = {"yt_studio": "https://studio.youtube.com/", "yt_envio": "https://www.youtube.com/upload",
-       "tt_inicio": "https://www.tiktok.com/", "tt_envio": "https://www.tiktok.com/tiktokstudio/upload?from=webapp"}
+       "tt_inicio": "https://www.tiktok.com/tiktokstudio", "tt_envio": "https://www.tiktok.com/tiktokstudio/upload?from=webapp"}
 ELEM = "element-6066-11e4-a52e-4f735466cecf"
 
 
@@ -307,7 +307,7 @@ def yt_postar(ff, job, estado):
         return t and not re.search(r"enviando|carregando|uploading", t, re.I)
     if not esperar(subiu, 900, 3):
         raise Falha("erro", "O envio do arquivo para o YouTube não terminou. Nada foi publicado.")
-    a = ff.achar(".video-url-fadeable a")
+    a = ff.achar('.video-url-fadeable a[href], ytcp-video-info a[href]', visivel=False)
     link = (a.attr("href") if a else "") or ""
     botao = ff.precisa("#done-button", nome="o botão Publicar")
     if not esperar(botao.liberado, 60):
@@ -328,19 +328,20 @@ def tt_conta(ff):
     ff.ir(URL["tt_inicio"])
 
     def pronto():
-        for a in ff.todos('a[data-e2e="nav-profile"], [data-e2e="nav-profile"] a'):
-            m = re.search(r"/@([\w.]+)", a.attr("href") or "")
+        if "/login" in ff.url:
+            return "?login"
+        for a in ff.todos('a[href*="/@"]'):   # no Studio, o link do perfil é "/@conta", sem /video/
+            m = re.fullmatch(r"(?:https://www\.tiktok\.com)?/@([\w.]+)/?", a.attr("href") or "")
             if m:
                 return m.group(1)
-        return "?login" if ff.achar('#header-login-button, #top-right-action-bar-login-button, '
-                                    '[data-e2e="top-login-button"], [data-e2e="nav-login-button"]') else None
+        return None
     r = esperar(pronto, 45)
     if r and r != "?login":
         return r
     checar_verificacao(ff)
     if r:
         raise Falha("login", "O TikTok não está logado no Firefox do checkpointfatos.")
-    raise Falha("erro", "O TikTok não abriu direito ou não mostrou a conta.")
+    raise Falha("erro", "O TikTok Studio não abriu direito ou não mostrou a conta.")
 
 
 def tt_postar(ff, job, estado):
@@ -372,8 +373,20 @@ def tt_postar(ff, job, estado):
     if not esperar(lambda: ff.url != antes and "/upload" not in ff.url, 90, 2):
         checar_verificacao(ff)
         raise Falha("conferir", "Cliquei em Publicar, mas o TikTok não confirmou. Confira no perfil.")
-    time.sleep(3)
-    return {"conta": conta, "link": f"https://www.tiktok.com/@{conta}"}
+    link = f"https://www.tiktok.com/@{conta}"
+
+    def do_video():  # o link do vídeo só vale se a legenda for a deste post
+        for a in ff.todos('a[href*="/video/"]'):
+            if junto(descricao)[:25] in junto(a.texto()):
+                return a.attr("href")
+        return None
+    try:
+        h = esperar(do_video, 20, 2)
+    except ErroSite:
+        h = None
+    if h:
+        link = h if h.startswith("http") else "https://www.tiktok.com" + h
+    return {"conta": conta, "link": link}
 
 
 def executar(acao, rede, job=None, perfil=None):
