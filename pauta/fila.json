@@ -198,92 +198,136 @@
    ]
   },
   {
-   "id": "minecraft",
-   "gancho": "O jogo *mais vendido* da história é feito de *blocos*",
-   "pergunta": "Você ainda joga *Minecraft*?",
-   "fonte": "Mojang, Microsoft, Take-Two",
-   "tags": "#minecraft #mojang #games #curiosidades",
+   "id": "xbox-rrod",
+   "gancho": "Estas luzes custaram *1 bilhão* à Microsoft",
+   "pergunta": "Seu Xbox 360 *deu as três luzes*?",
+   "fonte": "Microsoft (relatório de 2007)",
+   "tags": "#xbox #xbox360 #microsoft #retrogames",
    "cenas": [
     {
-     "fala": "O jogo mais vendido de todos os tempos não tem gráfico realista nenhum. Ele é feito de blocos!",
-     "imagem": "paisagem.jpg"
+     "fala": "Essas luzes custaram mais de um bilhão de dólares pra Microsoft.",
+     "imagens": [
+      "anel.jpg",
+      "branco.jpg"
+     ]
     },
     {
-     "fala": "Minecraft já passou de trezentos milhões de cópias. O segundo lugar, GTA V, tem pouco mais de duzentos milhões.",
-     "grafico": {
-      "titulo": "Os jogos *mais vendidos*",
-      "sub": "cópias no mundo, em milhões",
-      "unidade": "mi",
-      "barras": [
-       [
-        "Minecraft",
-        300
-       ],
-       [
-        "GTA V",
-        200
-       ],
-       [
-        "Red Dead 2",
-        70
-       ]
-      ]
-     },
-     "texto": "*Minecraft* lidera com folga"
+     "fala": "Quando elas acendiam, o seu Xbox 360 tinha morrido.",
+     "imagens": [
+      "anel2.jpg",
+      "console.jpg"
+     ],
+     "texto": "o famoso *anel vermelho*"
     },
     {
-     "fala": "A primeira versão saiu em 2009 e foi feita por uma pessoa só: o programador sueco Markus Persson, o Notch.",
-     "imagem": "notch.jpg",
-     "destaque": "2009",
-     "texto": "criado por *uma pessoa só*"
+     "fala": "O console esquentava demais, e a solda da placa trincava.",
+     "imagens": [
+      "branco.jpg",
+      "console.jpg"
+     ],
+     "texto": "o calor *trincava a solda*"
     },
     {
-     "fala": "E o Creeper nasceu de um erro: o Notch tentou fazer um porco, trocou a altura pela largura e saiu esse bicho verde e comprido.",
-     "imagem": "creeper.jpg",
-     "texto": "o Creeper era *um porco que deu errado*"
+     "fala": "Em 2007, a Microsoft separou mais de um bilhão só pra consertos, e deu três anos de garantia.",
+     "imagens": [
+      "anel.jpg",
+      "controle.jpg",
+      "branco.jpg"
+     ],
+     "destaque": "US$ 1,15 bi",
+     "texto": "só para *consertos*"
     },
     {
-     "fala": "Em 2014, a Microsoft comprou a Mojang, a empresa do Minecraft, por dois bilhões e meio de dólares.",
-     "imagem": "classico.jpg",
-     "destaque": "US$ 2,5 bi",
-     "texto": "a *Microsoft* comprou a Mojang"
+     "fala": "O seu deu as três luzes? Comenta aqui e segue pra mais!",
+     "imagens": [
+      "controle.jpg",
+      "anel.jpg"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "botoes-playstation",
+   "gancho": "Os botões do PlayStation *têm significado*",
+   "pergunta": "Você *sabia* dessa?",
+   "fonte": "Sony, entrevista de Teiyu Goto (2010)",
+   "tags": "#playstation #ps1 #dualshock #sony",
+   "cenas": [
+    {
+     "fala": "Você aperta esses botões há anos. Mas sabe o que eles significam?",
+     "imagens": [
+      "simbolos.jpg",
+      "ps1.jpg"
+     ]
     },
     {
-     "fala": "E você, ainda joga Minecraft? Comenta aqui, e segue o Checkpoint Fatos pra um fato de game por dia!",
-     "imagem": "lego.jpg"
+     "fala": "Quem criou foi Teiyu Goto, designer do primeiro PlayStation.",
+     "imagens": [
+      "console.jpg",
+      "ps1.jpg"
+     ],
+     "texto": "criados por *Teiyu Goto*"
+    },
+    {
+     "fala": "O triângulo é o ponto de vista. O quadrado é uma folha de papel, pros menus.",
+     "imagens": [
+      "dualshock.jpg",
+      "simbolos.jpg"
+     ],
+     "texto": "triângulo: *visão* · quadrado: *papel*"
+    },
+    {
+     "fala": "E a bolinha e o X? Sim e não! Por isso, no Japão, a bolinha confirmava e o X cancelava.",
+     "imagens": [
+      "simbolos.jpg",
+      "geracoes.jpg",
+      "dualshock.jpg"
+     ],
+     "texto": "bolinha é *sim*, X é *não*"
+    },
+    {
+     "fala": "Você sabia dessa? Comenta aqui e segue pra mais!",
+     "imagens": [
+      "ps4.jpg",
+      "simbolos.jpg"
+     ]
     }
    ]
   },
   {
    "id": "gta-v",
-   "gancho": "GTA V faturou *1 bilhão* em *3 dias*",
+   "gancho": "Este jogo fez *1 bilhão* mais rápido que o cinema",
    "pergunta": "Você já *zerou* o GTA V?",
    "fonte": "Take-Two Interactive, Guinness World Records",
    "tags": "#gtav #gta5 #rockstar #gta",
    "cenas": [
     {
-     "fala": "GTA V faturou um bilhão de dólares em apenas três dias!",
-     "imagem": "loja1.jpg"
+     "fala": "Nenhum filme tinha faturado um bilhão de dólares tão rápido quanto esse jogo.",
+     "imagens": [
+      "loja1.jpg",
+      "loja3.jpg"
+     ]
     },
     {
-     "fala": "Foi em setembro de 2013. Nenhum produto de entretenimento, nem filme de cinema, tinha chegado a um bilhão tão rápido.",
-     "imagem": "loja2.jpg",
+     "fala": "GTA V saiu em 2013 e precisou de apenas três dias.",
+     "imagens": [
+      "loja2.jpg",
+      "loja1.jpg"
+     ],
      "destaque": "3 dias",
-     "texto": "pra faturar *US$ 1 bilhão*"
+     "texto": "para fazer *US$ 1 bilhão*"
     },
     {
-     "fala": "O jogo foi feito principalmente pela Rockstar North, na Escócia, e custou cerca de duzentos e sessenta e cinco milhões de dólares, contando o marketing.",
-     "imagem": "north.jpg",
+     "fala": "Ele custou cerca de duzentos e sessenta e cinco milhões, contando o marketing.",
+     "imagens": [
+      "north.jpg",
+      "loja3.jpg"
+     ],
      "destaque": "US$ 265 mi",
-     "texto": "de custo, contando o *marketing*"
+     "texto": "de custo, com o *marketing*"
     },
     {
-     "fala": "E ele atravessou três gerações de console: saiu no PS3, voltou no PS4 e chegou ao PS5.",
-     "imagem": "loja3.jpg",
-     "texto": "*PS3*, *PS4* e *PS5*"
-    },
-    {
-     "fala": "Já são mais de duzentos milhões de cópias. Só o Minecraft vendeu mais.",
+     "fala": "E já passou de duzentos milhões de cópias. Só o Minecraft vendeu mais!",
      "grafico": {
       "titulo": "Os jogos *mais vendidos*",
       "sub": "cópias no mundo, em milhões",
@@ -303,82 +347,55 @@
        ]
       ]
      },
-     "texto": "o *2º* jogo mais vendido da história"
+     "imagens": [
+      "loja1.jpg",
+      "loja3.jpg"
+     ],
+     "texto": "o *2º* mais vendido da história"
     },
     {
-     "fala": "E você, já zerou o GTA V? Comenta aqui, e segue o Checkpoint Fatos pra um fato de game por dia!",
-     "imagem": "loja1.jpg"
-    }
-   ]
-  },
-  {
-   "id": "pacman",
-   "gancho": "O Pac-Man foi inspirado numa *pizza*",
-   "pergunta": "Qual *fantasma* te pegava mais?",
-   "fonte": "Bandai Namco, entrevistas de Toru Iwatani",
-   "tags": "#pacman #namco #arcade #fliperama #retrogames",
-   "cenas": [
-    {
-     "fala": "Sabia que o Pac-Man nasceu de uma pizza?",
-     "imagem": "fliper.jpg"
-    },
-    {
-     "fala": "O criador, Toru Iwatani, da Namco, contou que viu uma pizza sem uma fatia e pensou: isso parece um personagem de boca aberta.",
-     "imagem": "iwatani.jpg",
-     "texto": "uma pizza *sem uma fatia*"
-    },
-    {
-     "fala": "O jogo saiu em 1980 no Japão. A ideia era trazer mais gente pros fliperamas, que eram cheios de jogos de tiro.",
-     "imagem": "mesa.jpg",
-     "destaque": "1980",
-     "texto": "um jogo de fliperama *sem tiro*"
-    },
-    {
-     "fala": "O nome original era Puck-Man, de paku paku, o som de comer em japonês. Nos Estados Unidos, mudaram pra Pac-Man com medo de que riscassem a letra P.",
-     "imagem": "labirinto.jpg",
-     "texto": "o nome original era *Puck-Man*"
-    },
-    {
-     "fala": "E o jogo não tem final: na fase duzentos e cinquenta e seis, um bug estraga metade da tela e fica impossível continuar.",
-     "imagem": "gigante.jpg",
-     "destaque": "Fase 256",
-     "texto": "um *bug* quebra a tela"
-    },
-    {
-     "fala": "E aí, qual fantasma te pegava mais: Blinky, Pinky, Inky ou Clyde? Comenta aqui, e segue o Checkpoint Fatos!",
-     "imagem": "fliper.jpg"
+     "fala": "Você já zerou o GTA V? Comenta aqui e segue pra mais!",
+     "imagens": [
+      "loja2.jpg",
+      "loja1.jpg"
+     ]
     }
    ]
   },
   {
    "id": "sonic",
-   "gancho": "O Sonic foi criado para *derrotar o Mario*",
+   "gancho": "O Sonic nasceu com *uma missão*",
    "pergunta": "Time *Sonic* ou time *Mario*?",
    "fonte": "Sega, Nintendo",
    "tags": "#sonic #sega #megadrive #mario #retrogames",
    "cenas": [
     {
-     "fala": "O Sonic nasceu com uma missão: derrotar o Mario!",
-     "imagem": "rivais.jpg"
+     "fala": "A Sega criou o Sonic com uma missão. E não era só correr.",
+     "imagens": [
+      "sonic.jpg",
+      "genesis.jpg"
+     ]
     },
     {
-     "fala": "No começo dos anos noventa, a Sega precisava de um mascote pra enfrentar a Nintendo. O antigo, Alex Kidd, não dava conta.",
-     "imagem": "genesis.jpg",
+     "fala": "Era derrotar o Mario! O mascote antigo, Alex Kidd, não dava conta.",
+     "imagens": [
+      "rivais.jpg",
+      "genesis.jpg"
+     ],
      "texto": "ele substituiu o *Alex Kidd*"
     },
     {
-     "fala": "A cor azul veio do logo da Sega. E a velocidade era o recado: o Mega Drive era mais rápido que o Super Nintendo.",
-     "imagem": "sonic.jpg",
+     "fala": "A cor azul veio do logo da Sega. E o jogo passou a vir com o Mega Drive nos Estados Unidos.",
+     "imagens": [
+      "sonic2.jpg",
+      "megadrive.jpg",
+      "sonic.jpg"
+     ],
+     "destaque": "1991",
      "texto": "azul como o *logo da Sega*"
     },
     {
-     "fala": "O primeiro jogo saiu em 1991 e logo passou a vir junto com o Mega Drive nos Estados Unidos.",
-     "imagem": "megadrive.jpg",
-     "destaque": "1991",
-     "texto": "vinha *na caixa* do Mega Drive"
-    },
-    {
-     "fala": "A briga foi boa: o Mega Drive vendeu cerca de trinta milhões, mas no fim o Super Nintendo ganhou, com quase cinquenta.",
+     "fala": "E quem venceu a guerra? O Super Nintendo: quase cinquenta milhões contra trinta.",
      "grafico": {
       "titulo": "A *guerra dos 16 bits*",
       "sub": "unidades no mundo, em milhões",
@@ -394,203 +411,647 @@
        ]
       ]
      },
-     "texto": "o Sonic deu *trabalho* pro Mario"
+     "imagens": [
+      "megadrive.jpg",
+      "rivais.jpg"
+     ],
+     "texto": "deu *trabalho* pro Mario"
     },
     {
-     "fala": "E você, é time Sonic ou time Mario? Comenta aqui, e segue o Checkpoint Fatos pra um fato de game por dia!",
-     "imagem": "sonic2.jpg"
+     "fala": "Você é time Sonic ou time Mario? Comenta aqui e segue pra mais!",
+     "imagens": [
+      "rivais.jpg",
+      "sonic.jpg"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "konami-code",
+   "gancho": "O código que *esqueceram* dentro do jogo",
+   "pergunta": "Você já *usou* esse código?",
+   "fonte": "Konami, entrevistas de Kazuhisa Hashimoto",
+   "tags": "#konamicode #konami #contra #nes #retrogames",
+   "cenas": [
+    {
+     "fala": "Cima, cima, baixo, baixo, esquerda, direita, esquerda, direita, B, A.",
+     "imagens": [
+      "codigo.jpg",
+      "controle.jpg"
+     ]
+    },
+    {
+     "fala": "Esse código existe porque um programador achou o jogo difícil demais pra testar.",
+     "imagens": [
+      "controles.jpg",
+      "nes.jpg"
+     ],
+     "texto": "o jogo era *difícil demais*"
+    },
+    {
+     "fala": "Kazuhisa Hashimoto criou o atalho pra versão de Gradius do Nintendinho.",
+     "imagens": [
+      "controle.jpg",
+      "museu.jpg"
+     ],
+     "texto": "criado para *testar Gradius*"
+    },
+    {
+     "fala": "E esqueceu de tirar antes do lançamento! Depois, em Contra, ele dava trinta vidas.",
+     "imagens": [
+      "nes.jpg",
+      "controles.jpg",
+      "controle.jpg"
+     ],
+     "destaque": "30 vidas",
+     "texto": "no *Contra* do Nintendinho"
+    },
+    {
+     "fala": "Você já usou esse código? Comenta aqui e segue pra mais!",
+     "imagens": [
+      "codigo.jpg",
+      "controle.jpg"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "crash",
+   "gancho": "O Crash *quase foi outro bicho*",
+   "pergunta": "Qual fase do *Crash* te deixava louco?",
+   "fonte": "Naughty Dog, entrevistas de Andy Gavin e Jason Rubin",
+   "tags": "#crashbandicoot #crash #naughtydog #ps1 #playstation",
+   "cenas": [
+    {
+     "fala": "Esse bicho aqui quase virou o Crash Bandicoot.",
+     "imagens": [
+      "wombat.jpg",
+      "crash2.jpg"
+     ]
+    },
+    {
+     "fala": "É um wombat! O nome provisório do personagem era Willie, o Wombat.",
+     "imagens": [
+      "wombat.jpg",
+      "crash.jpg"
+     ],
+     "texto": "*Willie, o Wombat*"
+    },
+    {
+     "fala": "Depois escolheram o bandicoot, um marsupial australiano quase desconhecido.",
+     "imagens": [
+      "crash2.jpg",
+      "crash.jpg"
+     ],
+     "texto": "um marsupial *australiano*"
+    },
+    {
+     "fala": "E o nome Crash veio do que ele mais faz: quebrar caixas!",
+     "imagens": [
+      "crash.jpg",
+      "estudio.jpg"
+     ],
+     "destaque": "1996",
+     "texto": "nasceu o *Crash*"
+    },
+    {
+     "fala": "O mesmo estúdio depois fez Uncharted e The Last of Us.",
+     "imagens": [
+      "uncharted.jpg",
+      "estudio.jpg"
+     ],
+     "texto": "do estúdio de *Uncharted*"
+    },
+    {
+     "fala": "Qual fase te deixava louco? Comenta aqui e segue pra mais!",
+     "imagens": [
+      "crash2.jpg",
+      "crash.jpg"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "minecraft",
+   "gancho": "O monstro que *nasceu de um erro*",
+   "pergunta": "Você ainda joga *Minecraft*?",
+   "fonte": "Mojang, Microsoft, Take-Two",
+   "tags": "#minecraft #mojang #games #curiosidades",
+   "cenas": [
+    {
+     "fala": "O bicho mais famoso do Minecraft nasceu de um erro.",
+     "imagens": [
+      "creeper.jpg",
+      "paisagem.jpg"
+     ]
+    },
+    {
+     "fala": "A primeira versão saiu em 2009, feita por uma pessoa só: o programador Notch.",
+     "imagens": [
+      "notch.jpg",
+      "classico.jpg"
+     ],
+     "destaque": "2009",
+     "texto": "feito por *uma pessoa só*"
+    },
+    {
+     "fala": "Ele tentou criar um porco, mas trocou a altura pela largura.",
+     "imagens": [
+      "classico.jpg",
+      "paisagem.jpg"
+     ],
+     "texto": "*altura* trocada pela *largura*"
+    },
+    {
+     "fala": "Saiu esse bicho verde e comprido: o Creeper! E o jogo virou o mais vendido da história.",
+     "imagens": [
+      "creeper.jpg",
+      "lego.jpg",
+      "paisagem.jpg"
+     ],
+     "destaque": "+300 milhões",
+     "texto": "o jogo *mais vendido* da história"
+    },
+    {
+     "fala": "Você ainda joga Minecraft? Comenta aqui e segue pra mais!",
+     "imagens": [
+      "lego.jpg",
+      "creeper.jpg"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mortal-kombat",
+   "gancho": "O jogo que foi parar no *Congresso*",
+   "pergunta": "Qual é o *melhor fatality*?",
+   "fonte": "ESRB, Midway, audiências do Congresso dos EUA (1993)",
+   "tags": "#mortalkombat #fatality #retrogames #fliperama",
+   "cenas": [
+    {
+     "fala": "Esse jogo era tão violento que foi parar no Congresso dos Estados Unidos.",
+     "imagens": [
+      "raiden.jpg",
+      "grupo.jpg"
+     ]
+    },
+    {
+     "fala": "Mortal Kombat saiu em 1992, com atores digitalizados e os famosos fatalities.",
+     "imagens": [
+      "kitana.jpg",
+      "trio.jpg"
+     ],
+     "destaque": "1992",
+     "texto": "os famosos *fatalities*"
+    },
+    {
+     "fala": "Os pais ficaram chocados. E, em 1994, nasceu a classificação de idade dos games por lá.",
+     "imagens": [
+      "grupo2.jpg",
+      "raiden.jpg",
+      "kitana.jpg"
+     ],
+     "destaque": "1994",
+     "texto": "nasceu a *ESRB*"
+    },
+    {
+     "fala": "No Super Nintendo, até o sangue virou suor cinza!",
+     "imagens": [
+      "trio.jpg",
+      "grupo.jpg"
+     ],
+     "texto": "o sangue virou *suor cinza*"
+    },
+    {
+     "fala": "Qual é o melhor fatality? Comenta aqui e segue pra mais!",
+     "imagens": [
+      "raiden.jpg",
+      "grupo2.jpg"
+     ]
     }
    ]
   },
   {
    "id": "gameboy-guerra",
-   "gancho": "Um Game Boy *sobreviveu a um bombardeio*",
+   "gancho": "Este Game Boy *passou por uma guerra*",
    "pergunta": "Você teve um *Game Boy*?",
    "fonte": "Nintendo, Nintendo New York",
    "tags": "#gameboy #nintendo #tetris #retrogames",
    "cenas": [
     {
-     "fala": "Esse Game Boy sobreviveu a um bombardeio. E ainda ligou!",
-     "imagem": "bombardeado.jpg"
+     "fala": "Esse Game Boy passou por um bombardeio. Será que ele ainda liga?",
+     "imagens": [
+      "bombardeado.jpg",
+      "vitrine.jpg"
+     ]
     },
     {
-     "fala": "Ele era de um soldado americano na Guerra do Golfo, em 1991. O alojamento foi atingido, e o aparelho ficou queimado e derretido.",
-     "imagem": "vitrine.jpg",
+     "fala": "Ele era de um soldado americano na Guerra do Golfo, em 1991.",
+     "imagens": [
+      "vitrine.jpg",
+      "original.jpg"
+     ],
      "destaque": "1991",
      "texto": "na *Guerra do Golfo*"
     },
     {
-     "fala": "Mesmo assim, depois de secar, ele ligou e rodou Tetris. A Nintendo deu um aparelho novo ao dono e ficou com esse.",
-     "imagem": "bombardeado.jpg",
+     "fala": "O alojamento foi atingido, e o aparelho ficou queimado e derretido.",
+     "imagens": [
+      "bombardeado.jpg",
+      "vitrine.jpg"
+     ],
+     "texto": "*queimado* e derretido"
+    },
+    {
+     "fala": "E ele ligou! Rodou até Tetris, e foi parar na loja da Nintendo em Nova York.",
+     "imagens": [
+      "bombardeado.jpg",
+      "familia.jpg",
+      "vitrine.jpg"
+     ],
      "texto": "ligou e *rodou Tetris*"
     },
     {
-     "fala": "Hoje ele fica exposto na loja da Nintendo em Nova York, como prova de que o Game Boy era quase indestrutível.",
-     "imagem": "original.jpg",
-     "texto": "exposto na loja da Nintendo em *Nova York*"
-    },
-    {
-     "fala": "O Game Boy foi lançado em 1989 e, junto com o Game Boy Color, vendeu mais de cento e dezoito milhões de unidades.",
-     "imagem": "familia.jpg",
-     "destaque": "118 milhões",
-     "texto": "de *Game Boy* e *Game Boy Color*"
-    },
-    {
-     "fala": "Você teve um Game Boy? Comenta aqui, e segue o Checkpoint Fatos pra um fato de game por dia!",
-     "imagem": "color.jpg"
+     "fala": "Você teve um Game Boy? Comenta aqui e segue pra mais!",
+     "imagens": [
+      "color.jpg",
+      "familia.jpg"
+     ]
     }
    ]
   },
   {
-   "id": "tetris",
-   "gancho": "O Tetris foi criado na *União Soviética*",
-   "pergunta": "Qual é o *seu recorde* no Tetris?",
-   "fonte": "The Tetris Company, Nintendo",
-   "tags": "#tetris #gameboy #retrogames #historiadosgames",
+   "id": "resident-evil",
+   "gancho": "Resident Evil *tem outro nome*",
+   "pergunta": "Qual *Resident Evil* te deu mais medo?",
+   "fonte": "Capcom",
+   "tags": "#residentevil #biohazard #capcom #survivalhorror",
    "cenas": [
     {
-     "fala": "Um dos jogos mais famosos do mundo nasceu na União Soviética!",
-     "imagem": "gigante.jpg"
+     "fala": "No Japão, Resident Evil não se chama Resident Evil.",
+     "imagens": [
+      "rpd.jpg",
+      "chris.jpg"
+     ]
     },
     {
-     "fala": "Em 1984, Alexey Pajitnov criou o Tetris num computador Elektronika 60, em Moscou. A tela nem tinha gráficos: as peças eram feitas de símbolos.",
-     "imagem": "elektronika.jpg",
-     "destaque": "1984",
-     "texto": "criado num *Elektronika 60*"
-    },
-    {
-     "fala": "O nome junta tetra, de quatro, porque toda peça tem quatro quadrados, com tênis, o esporte favorito dele.",
-     "imagem": "pajitnov.jpg",
-     "texto": "*tetra* + *tênis*"
-    },
-    {
-     "fala": "Por anos ele não ganhou nada, porque o jogo pertencia ao governo soviético. Só em 1996 ele passou a receber pelo Tetris.",
-     "imagem": "cartucho.jpg",
+     "fala": "O primeiro saiu em 1996, inspirado num terror antigo da Capcom: Sweet Home.",
+     "imagens": [
+      "mikami.jpg",
+      "jill.jpg"
+     ],
      "destaque": "1996",
-     "texto": "quando o criador *começou a ganhar*"
+     "texto": "inspirado em *Sweet Home*"
     },
     {
-     "fala": "Em 1989 o Tetris veio junto com o Game Boy e vendeu trinta e cinco milhões de cópias só nesse portátil.",
-     "imagem": "gameboy.jpg",
-     "destaque": "35 milhões",
-     "texto": "de cópias no *Game Boy*"
+     "fala": "Nos Estados Unidos, o nome original já tinha dono. Então a Capcom fez um concurso entre os funcionários.",
+     "imagens": [
+      "capcom.jpg",
+      "rpd.jpg",
+      "mikami.jpg"
+     ],
+     "texto": "um *concurso* escolheu o nome"
     },
     {
-     "fala": "E você, qual é o seu recorde no Tetris? Comenta aqui, e segue o Checkpoint Fatos pra um fato de game por dia!",
-     "imagem": "gigante.jpg"
+     "fala": "Venceu Resident Evil. Mas, no Japão, ele é Biohazard!",
+     "imagens": [
+      "dimitrescu.jpg",
+      "jill.jpg"
+     ],
+     "texto": "no Japão é *Biohazard*"
+    },
+    {
+     "fala": "Qual te deu mais medo? Comenta aqui e segue pra mais!",
+     "imagens": [
+      "chris.jpg",
+      "dimitrescu.jpg"
+     ]
     }
    ]
   },
   {
-   "id": "xbox-rrod",
-   "gancho": "O *anel vermelho* do Xbox 360 custou *1 bilhão*",
-   "pergunta": "Seu Xbox 360 *deu as três luzes*?",
-   "fonte": "Microsoft (relatório de 2007)",
-   "tags": "#xbox #xbox360 #microsoft #retrogames",
+   "id": "street-fighter-combo",
+   "gancho": "O erro que mudou os *jogos de luta*",
+   "pergunta": "Qual era o *seu lutador*?",
+   "fonte": "Capcom, entrevistas de Noritaka Funamizu",
+   "tags": "#streetfighter #capcom #fliperama #retrogames",
    "cenas": [
     {
-     "fala": "Três luzes vermelhas. Quem teve Xbox 360 sabe o que isso queria dizer.",
-     "imagem": "anel.jpg"
+     "fala": "Um erro mudou pra sempre os jogos de luta.",
+     "imagens": [
+      "fliper.jpg",
+      "grupo.jpg"
+     ]
     },
     {
-     "fala": "O Xbox 360 saiu em 2005. Só que muitos esquentavam demais, a solda da placa trincava e o console morria com o famoso anel vermelho.",
-     "imagem": "branco.jpg",
-     "destaque": "2005",
-     "texto": "o calor *trincava a solda*"
+     "fala": "Nos testes de Street Fighter II, dava pra cancelar um golpe no meio e emendar outro.",
+     "imagens": [
+      "ryu_chun.jpg",
+      "ken_ryu.jpg"
+     ],
+     "destaque": "1991",
+     "texto": "cancelar um golpe *no meio*"
     },
     {
-     "fala": "O problema foi tão grande que, em 2007, a Microsoft separou mais de um bilhão de dólares só pra consertos.",
-     "imagem": "anel2.jpg",
-     "destaque": "US$ 1,15 bi",
-     "texto": "só para *consertos*"
+     "fala": "O produtor achou aquilo difícil demais de fazer, e deixou no jogo.",
+     "imagens": [
+      "snes.jpg",
+      "fliper.jpg"
+     ],
+     "texto": "o *bug* ficou no jogo"
     },
     {
-     "fala": "E aumentou a garantia pra três anos pra quem tivesse esse defeito.",
-     "imagem": "console.jpg",
-     "destaque": "3 anos",
-     "texto": "de garantia para o *anel vermelho*"
+     "fala": "Assim nasceram os combos! E viraram regra em quase todo jogo de luta.",
+     "imagens": [
+      "ken_ryu.jpg",
+      "grupo.jpg"
+     ],
+     "texto": "nasceram os *combos*"
     },
     {
-     "fala": "Mesmo assim, o Xbox 360 vendeu cerca de oitenta e quatro milhões de unidades e é um dos Xbox mais vendidos da história.",
-     "imagem": "controle.jpg",
-     "destaque": "84 milhões",
-     "texto": "de *Xbox 360* vendidos"
+     "fala": "Qual era o seu lutador? Comenta aqui e segue pra mais!",
+     "imagens": [
+      "ryu_chun.jpg",
+      "grupo.jpg"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pokemon",
+   "gancho": "A franquia que *mais faturou* no mundo",
+   "pergunta": "Qual foi o *seu primeiro* Pokémon?",
+   "fonte": "The Pokémon Company, Nintendo",
+   "tags": "#pokemon #pikachu #nintendo #gameboy",
+   "cenas": [
+    {
+     "fala": "A franquia que mais faturou no mundo não é Star Wars, nem Mickey.",
+     "imagens": [
+      "cartas.jpg",
+      "gbc.jpg"
+     ]
     },
     {
-     "fala": "E o seu Xbox 360, deu as três luzes? Comenta aqui, e segue o Checkpoint Fatos pra um fato de game por dia!",
-     "imagem": "anel.jpg"
+     "fala": "Ela começou em 1996, num cartucho de Game Boy.",
+     "imagens": [
+      "cartuchos.jpg",
+      "gbc.jpg"
+     ],
+     "destaque": "1996",
+     "texto": "num cartucho de *Game Boy*"
+    },
+    {
+     "fala": "O criador colecionava insetos quando criança e quis passar essa sensação.",
+     "imagens": [
+      "ash.jpg",
+      "cosplay.jpg"
+     ],
+     "texto": "inspirada numa *coleção de insetos*"
+    },
+    {
+     "fala": "É Pokémon! Mais de cem bilhões de dólares, somando jogos, cartas e brinquedos.",
+     "imagens": [
+      "pikachus.jpg",
+      "center.jpg",
+      "cartas.jpg"
+     ],
+     "destaque": "US$ 100 bi",
+     "texto": "é *Pokémon*!"
+    },
+    {
+     "fala": "Qual foi o seu primeiro Pokémon? Comenta aqui e segue pra mais!",
+     "imagens": [
+      "cosplay.jpg",
+      "pikachus.jpg"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "et-atari",
+   "gancho": "O que a Atari *enterrou no deserto*?",
+   "pergunta": "Você conhecia *essa história*?",
+   "fonte": "Escavação de Alamogordo (2014), Atari",
+   "tags": "#atari #et #atari2600 #retrogames",
+   "cenas": [
+    {
+     "fala": "Em 1983, a Atari enterrou um fracasso no meio do deserto.",
+     "imagens": [
+      "escavacao.jpg",
+      "operario.jpg"
+     ]
+    },
+    {
+     "fala": "Eram caminhões de jogos encalhados, como o do E.T., feito em cerca de cinco semanas.",
+     "imagens": [
+      "cartucho.jpg",
+      "aterro.jpg"
+     ],
+     "destaque": "5 semanas",
+     "texto": "para fazer o jogo do *E.T.*"
+    },
+    {
+     "fala": "Por décadas, muita gente achou que era lenda.",
+     "imagens": [
+      "operario.jpg",
+      "aterro.jpg"
+     ],
+     "texto": "parecia só uma *lenda*"
+    },
+    {
+     "fala": "Até que, em 2014, escavaram o lugar e acharam os cartuchos!",
+     "imagens": [
+      "achado.jpg",
+      "escavacao.jpg"
+     ],
+     "destaque": "2014",
+     "texto": "*acharam* os cartuchos"
+    },
+    {
+     "fala": "Você conhecia essa história? Comenta aqui e segue pra mais!",
+     "imagens": [
+      "exposicao.jpg",
+      "achado.jpg"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mario-64",
+   "gancho": "Quem *filmava* o Mario 64?",
+   "pergunta": "Você *zerou 100%* o Mario 64?",
+   "fonte": "Nintendo",
+   "tags": "#mario64 #nintendo64 #mario #retrogames",
+   "cenas": [
+    {
+     "fala": "Em Mario 64, a câmera era um personagem. Você sabe qual?",
+     "imagens": [
+      "n64.jpg",
+      "controle.jpg"
+     ]
+    },
+    {
+     "fala": "O jogo saiu em 1996 e foi um dos primeiros de plataforma em 3D de verdade.",
+     "imagens": [
+      "cartucho.jpg",
+      "museu.jpg"
+     ],
+     "destaque": "1996",
+     "texto": "plataforma em *3D de verdade*"
+    },
+    {
+     "fala": "No analógico, o Mario andava ou corria conforme a força do seu dedo.",
+     "imagens": [
+      "controle.jpg",
+      "cores.jpg"
+     ],
+     "texto": "o *analógico* dava a velocidade"
+    },
+    {
+     "fala": "E quem filmava tudo era o Lakitu, aquele da nuvem!",
+     "imagens": [
+      "museu.jpg",
+      "n64.jpg"
+     ],
+     "texto": "a câmera era o *Lakitu*"
+    },
+    {
+     "fala": "Você pegou as cento e vinte estrelas? Comenta aqui e segue pra mais!",
+     "imagens": [
+      "cores.jpg",
+      "n64.jpg"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "easter-egg",
+   "gancho": "O *protesto escondido* num jogo da Atari",
+   "pergunta": "Qual *segredo* de game te marcou?",
+   "fonte": "Warren Robinett (GDC 2015), Atari",
+   "tags": "#easteregg #atari #atari2600 #retrogames",
+   "cenas": [
+    {
+     "fala": "Um programador escondeu um protesto dentro de um jogo da Atari.",
+     "imagens": [
+      "atari_tv.jpg",
+      "caixa.jpg"
+     ]
+    },
+    {
+     "fala": "A Atari não colocava o nome dos criadores nos jogos.",
+     "imagens": [
+      "atari.jpg",
+      "cartuchos.jpg"
+     ],
+     "texto": "criadores *sem crédito*"
+    },
+    {
+     "fala": "Então Warren Robinett fez uma sala secreta em Adventure, com o próprio nome.",
+     "imagens": [
+      "robinett.jpg",
+      "atari_tv.jpg"
+     ],
+     "texto": "uma *sala secreta* com o nome dele"
+    },
+    {
+     "fala": "Um diretor gostou e chamou aquilo de ovo de Páscoa. Nasceu o easter egg!",
+     "imagens": [
+      "cartuchos.jpg",
+      "caixa.jpg"
+     ],
+     "texto": "nasceu o *easter egg*"
+    },
+    {
+     "fala": "Qual segredo de game te marcou? Comenta aqui e segue pra mais!",
+     "imagens": [
+      "robinett.jpg",
+      "atari.jpg"
+     ]
     }
    ]
   },
   {
    "id": "god-of-war-2018",
-   "gancho": "God of War 2018 *não tem um corte* de câmera",
+   "gancho": "O que God of War *não tem*?",
    "pergunta": "Qual God of War é o *seu favorito*?",
    "fonte": "Santa Monica Studio, Sony, The Game Awards",
    "tags": "#godofwar #kratos #playstation #ps4",
    "cenas": [
     {
-     "fala": "God of War de 2018 tem uma coisa que quase nenhum jogo tem: nenhum corte de câmera, do começo ao fim!",
-     "imagem": "goty.jpg"
+     "fala": "God of War de 2018 não tem uma coisa que quase todo jogo tem.",
+     "imagens": [
+      "goty.jpg",
+      "barlog.jpg"
+     ]
     },
     {
-     "fala": "A aventura inteira parece uma única filmagem: a câmera segue o Kratos o tempo todo, até nas cenas de história.",
-     "imagem": "barlog.jpg",
-     "texto": "um único *plano-sequência*"
+     "fala": "A ideia foi do diretor Cory Barlog, e parte da equipe achou que não ia dar certo.",
+     "imagens": [
+      "barlog.jpg",
+      "barlog2.jpg"
+     ],
+     "texto": "ideia de *Cory Barlog*"
     },
     {
-     "fala": "A ideia foi do diretor Cory Barlog. Parte da equipe achou que não ia dar certo, mas ele bancou a escolha até o fim.",
-     "imagem": "barlog2.jpg",
-     "texto": "ideia do diretor *Cory Barlog*"
+     "fala": "São os cortes de câmera! A aventura inteira parece uma única filmagem.",
+     "imagens": [
+      "barlog2.jpg",
+      "goty2.jpg"
+     ],
+     "texto": "*nenhum corte* de câmera"
     },
     {
-     "fala": "O resultado: mais de vinte e três milhões de cópias e o prêmio de Jogo do Ano no The Game Awards de 2018.",
-     "imagem": "goty2.jpg",
+     "fala": "Deu tão certo que foi o Jogo do Ano, e o Ragnarok repetiu a ideia.",
+     "imagens": [
+      "goty.jpg",
+      "ragnarok.jpg"
+     ],
      "destaque": "Jogo do Ano",
      "texto": "no *The Game Awards 2018*"
     },
     {
-     "fala": "E a continuação, Ragnarok, de 2022, manteve a mesma câmera sem cortes.",
-     "imagem": "ragnarok.jpg",
-     "destaque": "2022",
-     "texto": "*Ragnarok* também não tem cortes"
-    },
-    {
-     "fala": "E pra você, qual God of War é o melhor? Comenta aqui, e segue o Checkpoint Fatos pra um fato de game por dia!",
-     "imagem": "ragnarok_disco.jpg"
+     "fala": "Qual God of War é o seu favorito? Comenta aqui e segue pra mais!",
+     "imagens": [
+      "ragnarok_disco.jpg",
+      "ragnarok.jpg"
+     ]
     }
    ]
   },
   {
    "id": "ps4",
-   "gancho": "O PS4 trouxe o *botão Share* para o controle",
+   "gancho": "O botão que *nasceu no PS4*",
    "pergunta": "Você ainda joga no *PS4*?",
    "fonte": "Sony Interactive Entertainment",
    "tags": "#ps4 #playstation #dualshock4 #sony",
    "cenas": [
     {
-     "fala": "Lembra quando o controle ganhou um botão só pra compartilhar? Isso começou no PS4!",
-     "imagem": "controle.jpg"
+     "fala": "Lembra quando o controle ganhou um botão só pra compartilhar?",
+     "imagens": [
+      "controle.jpg",
+      "console.jpg"
+     ]
     },
     {
-     "fala": "O PlayStation 4 chegou em novembro de 2013. E o DualShock 4 trouxe o botão Share, pra gravar vídeo, tirar print e até transmitir ao vivo.",
-     "imagem": "console.jpg",
+     "fala": "Foi no PS4, em 2013: o botão Share.",
+     "imagens": [
+      "controle.jpg",
+      "vitrine.jpg"
+     ],
      "destaque": "2013",
-     "texto": "*Share*: gravar, printar e transmitir"
+     "texto": "nasceu o botão *Share*"
     },
     {
-     "fala": "O controle também ganhou touchpad, barra de luz colorida e um alto-falante.",
-     "imagem": "controle.jpg",
-     "texto": "*touchpad*, *barra de luz* e alto-falante"
+     "fala": "Dava pra gravar vídeo, tirar print e até transmitir ao vivo.",
+     "imagens": [
+      "console.jpg",
+      "controle.jpg"
+     ],
+     "texto": "gravar, printar e *transmitir*"
     },
     {
-     "fala": "Em 2016 vieram duas versões novas: o Slim, menor, e o Pro, mais potente, com suporte a 4K.",
-     "imagem": "pro.jpg",
-     "destaque": "2016",
-     "texto": "chegaram o *Slim* e o *Pro*"
-    },
-    {
-     "fala": "No total, o PS4 vendeu mais de cento e dezessete milhões de unidades. Entre os PlayStation, só o PS2 vendeu mais.",
+     "fala": "E o PS4 passou de cento e dezessete milhões. Entre os PlayStation, só perde pro PS2!",
      "grafico": {
       "titulo": "Os PlayStation *mais vendidos*",
       "sub": "unidades no mundo, em milhões",
@@ -614,713 +1075,508 @@
        ]
       ]
      },
-     "texto": "o *segundo* PlayStation mais vendido"
+     "imagens": [
+      "familia.jpg",
+      "vitrine.jpg"
+     ],
+     "texto": "o *2º* PlayStation mais vendido"
     },
     {
-     "fala": "E você, ainda joga no PS4? Comenta aqui, e segue o Checkpoint Fatos pra um fato de game por dia!",
-     "imagem": "vitrine.jpg"
+     "fala": "Você ainda joga no PS4? Comenta aqui e segue pra mais!",
+     "imagens": [
+      "pro.jpg",
+      "vitrine.jpg"
+     ]
     }
    ]
   },
   {
-   "id": "switch",
-   "gancho": "O Switch 2 vendeu *3,5 milhões* em *4 dias*",
-   "pergunta": "Já tem o *Switch 2*?",
-   "fonte": "Nintendo (resultados oficiais)",
-   "tags": "#nintendoswitch #switch2 #nintendo",
+   "id": "tetris",
+   "gancho": "O criador do Tetris *não ganhava nada*",
+   "pergunta": "Qual é o *seu recorde* no Tetris?",
+   "fonte": "The Tetris Company, Nintendo",
+   "tags": "#tetris #gameboy #retrogames #historiadosgames",
    "cenas": [
     {
-     "fala": "O Nintendo Switch 2 vendeu três milhões e meio de unidades em apenas quatro dias!",
-     "imagem": "switch2.jpg"
+     "fala": "O criador de um dos jogos mais famosos do mundo passou anos sem ganhar nada.",
+     "imagens": [
+      "gigante.jpg",
+      "pajitnov.jpg"
+     ]
     },
     {
-     "fala": "Foi em junho de 2025: o lançamento mais rápido de um console da Nintendo em toda a história.",
-     "imagem": "joycon2.jpg",
-     "destaque": "4 dias",
-     "texto": "o lançamento *mais rápido* da Nintendo"
+     "fala": "Alexey Pajitnov fez o Tetris em 1984, em Moscou, num computador sem gráficos.",
+     "imagens": [
+      "elektronika.jpg",
+      "pajitnov.jpg"
+     ],
+     "destaque": "1984",
+     "texto": "criado em *Moscou*"
     },
     {
-     "fala": "O primeiro Switch, de 2017, criou o console híbrido: você joga na TV e, num clique, leva o jogo pra qualquer lugar.",
-     "imagem": "dock.jpg",
-     "destaque": "2017",
-     "texto": "console *híbrido*: TV e portátil"
+     "fala": "Só que o jogo pertencia ao governo soviético.",
+     "imagens": [
+      "cartucho.jpg",
+      "elektronika.jpg"
+     ],
+     "texto": "era do *governo soviético*"
     },
     {
-     "fala": "Ele passou de cento e cinquenta milhões de unidades e briga com o Nintendo DS pelo título de console mais vendido da Nintendo.",
-     "imagem": "switch1.jpg",
-     "destaque": "+150 milhões",
-     "texto": "de *Switch* vendidos no mundo"
+     "fala": "Vendeu trinta e cinco milhões no Game Boy, e ele só começou a receber em 1996!",
+     "imagens": [
+      "gameboy.jpg",
+      "pajitnov.jpg",
+      "cartucho.jpg"
+     ],
+     "destaque": "35 milhões",
+     "texto": "de cópias no *Game Boy*"
     },
     {
-     "fala": "No Switch 2, os Joy-Con encaixam com ímãs e ainda podem ser usados como mouse.",
-     "imagem": "portatil.jpg",
-     "texto": "Joy-Con com *ímã* que viram *mouse*"
-    },
-    {
-     "fala": "E você, já tem o Switch 2? Comenta aqui, e segue o Checkpoint Fatos pra um fato de game por dia!",
-     "imagem": "switch2.jpg"
+     "fala": "Qual é o seu recorde no Tetris? Comenta aqui e segue pra mais!",
+     "imagens": [
+      "gigante.jpg",
+      "gameboy.jpg"
+     ]
     }
    ]
   },
   {
-   "id": "easter-egg",
-   "gancho": "O *easter egg* mais famoso foi um *protesto*",
-   "pergunta": "Qual *segredo* de game te marcou?",
-   "fonte": "Warren Robinett (GDC 2015), Atari",
-   "tags": "#easteregg #atari #atari2600 #retrogames",
+   "id": "pacman",
+   "gancho": "O Pac-Man nasceu *de uma comida*",
+   "pergunta": "Qual *fantasma* te pegava mais?",
+   "fonte": "Bandai Namco, entrevistas de Toru Iwatani",
+   "tags": "#pacman #namco #arcade #fliperama #retrogames",
    "cenas": [
     {
-     "fala": "Um dos segredos mais famosos dos games foi, na verdade, um protesto!",
-     "imagem": "atari_tv.jpg"
+     "fala": "O Pac-Man nasceu de uma comida. Você sabe qual?",
+     "imagens": [
+      "fliper.jpg",
+      "labirinto.jpg"
+     ]
     },
     {
-     "fala": "No começo dos anos oitenta, a Atari não colocava o nome dos criadores nos jogos. Quem fazia o jogo não aparecia em lugar nenhum.",
-     "imagem": "atari.jpg",
-     "destaque": "Atari 2600",
-     "texto": "a Atari *não dava crédito* aos criadores"
+     "fala": "O criador, Toru Iwatani, queria atrair mais gente pros fliperamas, cheios de jogos de tiro.",
+     "imagens": [
+      "iwatani.jpg",
+      "mesa.jpg"
+     ],
+     "destaque": "1980",
+     "texto": "um fliperama *sem tiro*"
     },
     {
-     "fala": "Warren Robinett, criador do jogo Adventure, escondeu uma sala secreta com o próprio nome escrito na tela.",
-     "imagem": "robinett.jpg",
-     "texto": "uma sala com o *nome do criador*"
+     "fala": "Ele contou que viu uma pizza sem uma fatia e enxergou uma boca aberta!",
+     "imagens": [
+      "gigante.jpg",
+      "fliper.jpg"
+     ],
+     "texto": "uma pizza *sem uma fatia*"
     },
     {
-     "fala": "Pra entrar, era preciso achar um pontinho cinza quase invisível e levar até a parede certa.",
-     "imagem": "cartuchos.jpg",
-     "texto": "um *pixel escondido* abria a passagem"
+     "fala": "E o jogo não tem final: na fase duzentos e cinquenta e seis, um bug estraga a tela.",
+     "imagens": [
+      "labirinto.jpg",
+      "gigante.jpg",
+      "mesa.jpg"
+     ],
+     "destaque": "Fase 256",
+     "texto": "um *bug* estraga a tela"
     },
     {
-     "fala": "Quando a Atari descobriu, o jogo já estava vendido. Um diretor gostou e chamou esses segredos de easter eggs, os ovos de Páscoa escondidos.",
-     "imagem": "caixa.jpg",
-     "texto": "assim nasceu o nome *easter egg*"
-    },
-    {
-     "fala": "E você, qual segredo de game te marcou? Comenta aqui, e segue o Checkpoint Fatos pra um fato de game por dia!",
-     "imagem": "atari.jpg"
-    }
-   ]
-  },
-  {
-   "id": "et-atari",
-   "gancho": "A Atari *enterrou jogos* no deserto",
-   "pergunta": "Você conhecia *essa história*?",
-   "fonte": "Escavação de Alamogordo (2014), Atari",
-   "tags": "#atari #et #atari2600 #retrogames",
-   "cenas": [
-    {
-     "fala": "Em 1983, a Atari enterrou caminhões de jogos no deserto. E por décadas, muita gente achou que era lenda!",
-     "imagem": "escavacao.jpg"
-    },
-    {
-     "fala": "Um deles era o jogo do E.T., feito às pressas em cerca de cinco semanas pra sair no Natal de 1982. Ficou famoso como um dos piores jogos da história.",
-     "imagem": "cartucho.jpg",
-     "destaque": "5 semanas",
-     "texto": "pra fazer o jogo do *E.T.*"
-    },
-    {
-     "fala": "A Atari fabricou milhões de cartuchos que ninguém comprou. Em 1983, o mercado de games dos Estados Unidos quebrou.",
-     "imagem": "aterro.jpg",
-     "destaque": "1983",
-     "texto": "a grande *crise dos games*"
-    },
-    {
-     "fala": "Os jogos encalhados foram parar num aterro da cidade de Alamogordo, no Novo México.",
-     "imagem": "operario.jpg",
-     "texto": "num aterro em *Alamogordo*, Novo México"
-    },
-    {
-     "fala": "Em 2014, uma escavação provou que era tudo verdade: acharam cartuchos de E.T. e de outros jogos, enterrados havia mais de trinta anos.",
-     "imagem": "achado.jpg",
-     "destaque": "2014",
-     "texto": "a escavação *achou os cartuchos*"
-    },
-    {
-     "fala": "Alguns desses cartuchos foram parar até em museu! Você conhecia essa história? Comenta aqui, e segue o Checkpoint Fatos!",
-     "imagem": "exposicao.jpg"
-    }
-   ]
-  },
-  {
-   "id": "zelda",
-   "gancho": "Zelda foi um dos primeiros jogos a *salvar o progresso*",
-   "pergunta": "Qual é o *melhor Zelda*?",
-   "fonte": "Nintendo",
-   "tags": "#zelda #legendofzelda #nintendo #nes #retrogames",
-   "cenas": [
-    {
-     "fala": "Hoje todo jogo salva. Mas nos anos oitenta isso era raro, e Zelda foi um dos primeiros jogos de console a fazer isso!",
-     "imagem": "cosplay.jpg"
-    },
-    {
-     "fala": "The Legend of Zelda chegou ao NES nos Estados Unidos em 1987. Dentro do cartucho tinha uma bateria que guardava o seu progresso.",
-     "imagem": "nes.jpg",
-     "destaque": "1987",
-     "texto": "uma *bateria* no cartucho guardava o save"
-    },
-    {
-     "fala": "E o cartucho era diferente: todo dourado, pra mostrar que aquele era um jogo especial.",
-     "imagem": "dourado.jpg",
-     "texto": "o famoso cartucho *dourado*"
-    },
-    {
-     "fala": "Shigeru Miyamoto se inspirou nas aventuras de quando era criança, explorando matas e cavernas perto de casa, no Japão.",
-     "imagem": "museu.jpg",
-     "texto": "inspirado nas *explorações* de Miyamoto"
-    },
-    {
-     "fala": "E a série segue gigante: Breath of the Wild passou de trinta milhões de cópias no Switch.",
-     "imagem": "botw.jpg",
-     "destaque": "+30 milhões",
-     "texto": "de *Breath of the Wild* no Switch"
-    },
-    {
-     "fala": "E pra você, qual é o melhor Zelda? Comenta aqui, e segue o Checkpoint Fatos pra um fato de game por dia!",
-     "imagem": "cosplay.jpg"
-    }
-   ]
-  },
-  {
-   "id": "street-fighter-combo",
-   "gancho": "Os *combos* do Street Fighter II nasceram de um *bug*",
-   "pergunta": "Qual era o *seu lutador*?",
-   "fonte": "Capcom, entrevistas de Noritaka Funamizu",
-   "tags": "#streetfighter #capcom #fliperama #retrogames",
-   "cenas": [
-    {
-     "fala": "Os combos, uma das coisas mais legais dos jogos de luta, nasceram de um erro!",
-     "imagem": "fliper.jpg"
-    },
-    {
-     "fala": "Street Fighter II chegou aos fliperamas em 1991. Nos testes, a equipe percebeu que dava pra cancelar um golpe no meio e emendar outro.",
-     "imagem": "ryu_chun.jpg",
-     "destaque": "1991",
-     "texto": "cancelar um golpe *no meio*"
-    },
-    {
-     "fala": "Não era planejado. Mas o produtor Noritaka Funamizu achou que seria difícil demais de fazer e deixou no jogo.",
-     "imagem": "ken_ryu.jpg",
-     "texto": "o *bug* ficou no jogo"
-    },
-    {
-     "fala": "Os jogadores descobriram, e o combo virou regra em praticamente todo jogo de luta que veio depois.",
-     "imagem": "grupo.jpg",
-     "texto": "virou *regra* nos jogos de luta"
-    },
-    {
-     "fala": "No Super Nintendo, Street Fighter II vendeu seis milhões e trezentas mil cópias, e foi o jogo mais vendido da Capcom por muitos anos.",
-     "imagem": "snes.jpg",
-     "destaque": "6,3 milhões",
-     "texto": "de cópias no *Super Nintendo*"
-    },
-    {
-     "fala": "E você, qual era o seu lutador? Comenta aqui, e segue o Checkpoint Fatos pra um fato de game por dia!",
-     "imagem": "ryu_chun.jpg"
-    }
-   ]
-  },
-  {
-   "id": "pokemon",
-   "gancho": "Pokémon é a franquia que *mais faturou* no mundo",
-   "pergunta": "Qual foi o *seu primeiro* Pokémon?",
-   "fonte": "The Pokémon Company, Nintendo",
-   "tags": "#pokemon #pikachu #nintendo #gameboy",
-   "cenas": [
-    {
-     "fala": "A franquia que mais faturou na história não é Star Wars, nem Mickey. É Pokémon!",
-     "imagem": "pikachus.jpg"
-    },
-    {
-     "fala": "Tudo começou em 1996, com Pocket Monsters Red e Green, no Game Boy, no Japão.",
-     "imagem": "cartuchos.jpg",
-     "destaque": "1996",
-     "texto": "*Red e Green* no Game Boy"
-    },
-    {
-     "fala": "O criador, Satoshi Tajiri, colecionava insetos quando criança e quis passar essa sensação de capturar e colecionar.",
-     "imagem": "gbc.jpg",
-     "texto": "inspirado na *coleção de insetos* do criador"
-    },
-    {
-     "fala": "A primeira geração tinha cento e cinquenta e um Pokémon. Hoje já passam de mil.",
-     "imagem": "cartas.jpg",
-     "destaque": "151",
-     "texto": "na primeira geração. Hoje, *mais de mil*"
-    },
-    {
-     "fala": "Somando jogos, cartas, desenho e brinquedos, a marca já faturou mais de cem bilhões de dólares.",
-     "imagem": "center.jpg",
-     "destaque": "US$ 100 bi",
-     "texto": "a franquia que *mais faturou*"
-    },
-    {
-     "fala": "E você, qual foi o seu primeiro Pokémon? Comenta aqui, e segue o Checkpoint Fatos pra um fato de game por dia!",
-     "imagem": "trem.jpg"
-    }
-   ]
-  },
-  {
-   "id": "halo-2",
-   "gancho": "Halo 2 faturou *US$ 125 milhões* em *1 dia*",
-   "pergunta": "Você jogou *Halo* no Xbox?",
-   "fonte": "Microsoft (2004)",
-   "tags": "#halo #halo2 #xbox #masterchief",
-   "cenas": [
-    {
-     "fala": "Halo 2 faturou cento e vinte e cinco milhões de dólares em apenas vinte e quatro horas!",
-     "imagem": "chief.jpg"
-    },
-    {
-     "fala": "Foi em novembro de 2004, no primeiro Xbox. Na época, foi o maior lançamento do entretenimento, maior até que estreias de cinema.",
-     "imagem": "xbox.jpg",
-     "destaque": "2004",
-     "texto": "o maior lançamento *da época*"
-    },
-    {
-     "fala": "Teve fila de madrugada em milhares de lojas, só pra pegar o jogo à meia-noite.",
-     "imagem": "fila.jpg",
-     "texto": "filas de *madrugada* nas lojas"
-    },
-    {
-     "fala": "Halo 2 também popularizou o jogo online no console, pela Xbox Live, e foi o mais jogado da rede por quase dois anos.",
-     "imagem": "dupla.jpg",
-     "texto": "levou o *online* pro console"
-    },
-    {
-     "fala": "E um detalhe: o Master Chief quase nunca mostra o rosto. A ideia é que o jogador se sinta dentro da armadura.",
-     "imagem": "chief2.jpg",
-     "texto": "o rosto do Chief *quase nunca aparece*"
-    },
-    {
-     "fala": "E você, jogou Halo no Xbox? Comenta aqui, e segue o Checkpoint Fatos pra um fato de game por dia!",
-     "imagem": "chief.jpg"
-    }
-   ]
-  },
-  {
-   "id": "final-fantasy",
-   "gancho": "Final Fantasy seria o *último jogo* do criador",
-   "pergunta": "Qual *Final Fantasy* você mais jogou?",
-   "fonte": "Square Enix, entrevistas de Hironobu Sakaguchi",
-   "tags": "#finalfantasy #squareenix #rpg #retrogames",
-   "cenas": [
-    {
-     "fala": "Uma das maiores séries de RPG do mundo tem final no nome por um motivo curioso!",
-     "imagem": "cosplay.jpg"
-    },
-    {
-     "fala": "Em 1987, o criador Hironobu Sakaguchi disse que, se o jogo fracassasse, ia largar os games e voltar pra faculdade.",
-     "imagem": "sakaguchi.jpg",
-     "destaque": "1987",
-     "texto": "se desse errado, ele *largaria os games*"
-    },
-    {
-     "fala": "Era a fantasia final dele. E a Square também não estava bem: precisava muito de um sucesso.",
-     "imagem": "ff6.jpg",
-     "texto": "a *fantasia final* de Sakaguchi"
-    },
-    {
-     "fala": "Deu certo: o jogo salvou a empresa e virou uma série com dezesseis jogos principais.",
-     "imagem": "cloud.jpg",
-     "destaque": "16",
-     "texto": "jogos na *série principal*"
-    },
-    {
-     "fala": "Hoje a franquia já passou de cento e setenta milhões de cópias vendidas no mundo.",
-     "imagem": "premio.jpg",
-     "destaque": "+170 milhões",
-     "texto": "de cópias da *série*"
-    },
-    {
-     "fala": "E você, qual Final Fantasy mais jogou? Comenta aqui, e segue o Checkpoint Fatos pra um fato de game por dia!",
-     "imagem": "cosplay.jpg"
-    }
-   ]
-  },
-  {
-   "id": "crash",
-   "gancho": "O Crash quase foi um *wombat*",
-   "pergunta": "Qual fase do *Crash* te deixava louco?",
-   "fonte": "Naughty Dog, entrevistas de Andy Gavin e Jason Rubin",
-   "tags": "#crashbandicoot #crash #naughtydog #ps1 #playstation",
-   "cenas": [
-    {
-     "fala": "O Crash Bandicoot quase foi outro bicho!",
-     "imagem": "crash.jpg"
-    },
-    {
-     "fala": "Quando a Naughty Dog começou o projeto, o personagem tinha um nome provisório: Willie, o Wombat.",
-     "imagem": "wombat.jpg",
-     "texto": "*Willie, o Wombat*"
-    },
-    {
-     "fala": "No fim, escolheram o bandicoot, um marsupial australiano quase desconhecido. E o nome Crash veio do que ele mais faz: quebrar caixas.",
-     "imagem": "crash2.jpg",
-     "texto": "um *bandicoot*, marsupial australiano"
-    },
-    {
-     "fala": "O jogo saiu em 1996 no PS1 e virou o mascote não oficial do PlayStation.",
-     "imagem": "estudio.jpg",
-     "destaque": "1996",
-     "texto": "mascote *não oficial* do PlayStation"
-    },
-    {
-     "fala": "E a Naughty Dog, que criou o Crash, depois fez Uncharted e The Last of Us.",
-     "imagem": "uncharted.jpg",
-     "texto": "o mesmo estúdio de *Uncharted* e *The Last of Us*"
-    },
-    {
-     "fala": "E aí, qual fase do Crash te deixava louco? Comenta aqui, e segue o Checkpoint Fatos pra um fato de game por dia!",
-     "imagem": "crash.jpg"
-    }
-   ]
-  },
-  {
-   "id": "ps5",
-   "gancho": "O controle do PS5 *faz você sentir* o jogo",
-   "pergunta": "PS5 *normal*, *Slim* ou *Pro*?",
-   "fonte": "Sony Interactive Entertainment",
-   "tags": "#ps5 #playstation5 #dualsense #sony",
-   "cenas": [
-    {
-     "fala": "O controle do PS5 faz você sentir o jogo nas mãos!",
-     "imagem": "dualsense.jpg"
-    },
-    {
-     "fala": "O DualSense tem gatilhos adaptáveis: eles ficam duros ou leves conforme o que acontece. Puxar um arco dá resistência de verdade.",
-     "imagem": "gatilhos.jpg",
-     "texto": "gatilhos *adaptáveis*"
-    },
-    {
-     "fala": "E a vibração é tão detalhada que dá pra sentir chuva, areia e até o motor de um carro.",
-     "imagem": "jogando.jpg",
-     "texto": "vibração que imita *chuva e areia*"
-    },
-    {
-     "fala": "O PS5 foi lançado em novembro de 2020, em plena pandemia, e ficou meses esgotado nas lojas.",
-     "imagem": "ps5.jpg",
-     "destaque": "2020",
-     "texto": "ficou meses *esgotado*"
-    },
-    {
-     "fala": "E já passou de oitenta milhões de unidades vendidas no mundo.",
-     "imagem": "familia.jpg",
-     "destaque": "+80 milhões",
-     "texto": "de *PS5* vendidos"
-    },
-    {
-     "fala": "E você: PS5 normal, Slim ou Pro? Comenta aqui, e segue o Checkpoint Fatos pra um fato de game por dia!",
-     "imagem": "dualsense.jpg"
-    }
-   ]
-  },
-  {
-   "id": "doom",
-   "gancho": "Doom roda até em *calculadora*",
-   "pergunta": "Em que lugar *você* rodaria Doom?",
-   "fonte": "id Software",
-   "tags": "#doom #idsoftware #pcgamer #retrogames",
-   "cenas": [
-    {
-     "fala": "Se tem uma tela, alguém já colocou Doom pra rodar nela!",
-     "imagem": "quakecon.jpg"
-    },
-    {
-     "fala": "Doom saiu em 1993 pela id Software, criado por John Carmack e John Romero. Foi um dos jogos que popularizaram o tiro em primeira pessoa.",
-     "imagem": "carmack.jpg",
-     "destaque": "1993",
-     "texto": "*Carmack* e *Romero*, da id Software"
-    },
-    {
-     "fala": "Em 1997, o código do jogo foi liberado de graça. Desde então, os fãs adaptam o Doom pra qualquer aparelho.",
-     "imagem": "carmack2.jpg",
-     "destaque": "1997",
-     "texto": "o código foi *liberado de graça*"
-    },
-    {
-     "fala": "Já rodaram Doom em calculadora, em relógio, em caixa eletrônico e até em geladeira inteligente.",
-     "imagem": "calc.jpg",
-     "texto": "calculadora, relógio e *geladeira*"
-    },
-    {
-     "fala": "Virou até um desafio entre programadores: quando sai um aparelho novo, a primeira pergunta é: roda Doom?",
-     "imagem": "romero.jpg",
-     "texto": "*roda Doom?* virou um desafio"
-    },
-    {
-     "fala": "E você, em que lugar rodaria Doom? Comenta aqui, e segue o Checkpoint Fatos pra um fato de game por dia!",
-     "imagem": "romero2.jpg"
-    }
-   ]
-  },
-  {
-   "id": "resident-evil",
-   "gancho": "Resident Evil tem *outro nome* no Japão",
-   "pergunta": "Qual *Resident Evil* te deu mais medo?",
-   "fonte": "Capcom",
-   "tags": "#residentevil #biohazard #capcom #survivalhorror",
-   "cenas": [
-    {
-     "fala": "No Japão, Resident Evil não se chama Resident Evil!",
-     "imagem": "rpd.jpg"
-    },
-    {
-     "fala": "Lá o nome é Biohazard. Nos Estados Unidos já existiam marcas com esse nome, então a Capcom fez um concurso entre os funcionários e escolheu Resident Evil.",
-     "imagem": "capcom.jpg",
-     "texto": "no Japão é *Biohazard*"
-    },
-    {
-     "fala": "O primeiro jogo saiu em 1996 no PS1, dirigido por Shinji Mikami. Foi ele que popularizou o nome survival horror.",
-     "imagem": "mikami.jpg",
-     "destaque": "1996",
-     "texto": "nasceu o *survival horror*"
-    },
-    {
-     "fala": "E a ideia veio de um jogo antigo da própria Capcom: Sweet Home, de 1989, um terror numa mansão assombrada.",
-     "imagem": "jill.jpg",
-     "texto": "inspirado em *Sweet Home*, de 1989"
-    },
-    {
-     "fala": "A série já passou de cento e cinquenta milhões de cópias e é a franquia mais vendida da Capcom.",
-     "imagem": "dimitrescu.jpg",
-     "destaque": "+150 milhões",
-     "texto": "a série *mais vendida* da Capcom"
-    },
-    {
-     "fala": "E pra você, qual Resident Evil deu mais medo? Comenta aqui, e segue o Checkpoint Fatos pra um fato de game por dia!",
-     "imagem": "chris.jpg"
+     "fala": "Qual fantasma te pegava mais? Comenta aqui e segue pra mais!",
+     "imagens": [
+      "mesa.jpg",
+      "fliper.jpg"
+     ]
     }
    ]
   },
   {
    "id": "rdr2",
-   "gancho": "Red Dead 2 levou *8 anos* para ficar pronto",
+   "gancho": "Por que este jogo levou *8 anos*?",
    "pergunta": "Você já *zerou* Red Dead 2?",
    "fonte": "Rockstar Games, Take-Two Interactive",
    "tags": "#reddeadredemption2 #rdr2 #rockstar #arthurmorgan",
    "cenas": [
     {
-     "fala": "Red Dead Redemption 2 levou cerca de oito anos pra ficar pronto!",
-     "imagem": "loja1.jpg"
+     "fala": "Por que esse jogo levou cerca de oito anos pra ficar pronto?",
+     "imagens": [
+      "loja1.jpg",
+      "north.jpg"
+     ]
     },
     {
-     "fala": "A Rockstar começou logo depois do primeiro Red Dead, de 2010. O jogo só saiu em outubro de 2018, no PS4 e no Xbox One.",
-     "imagem": "north.jpg",
-     "destaque": "8 anos",
-     "texto": "de produção, de *2010* a *2018*"
+     "fala": "Red Dead Redemption 2 teve mais de mil atores, gravados com captura de movimento.",
+     "imagens": [
+      "elenco.jpg",
+      "loja3.jpg"
+     ],
+     "texto": "*mais de mil atores*"
     },
     {
-     "fala": "O elenco teve mais de mil atores, e as cenas foram gravadas com captura de movimento.",
-     "imagem": "elenco.jpg",
-     "texto": "*mais de mil atores* no elenco"
+     "fala": "O cavalo reage ao frio, a lama gruda na roupa e até a barba do Arthur cresce.",
+     "imagens": [
+      "loja2.jpg",
+      "loja1.jpg"
+     ],
+     "texto": "até a *barba* cresce"
     },
     {
-     "fala": "E os detalhes são famosos: os cavalos reagem ao frio, a lama gruda na roupa e a barba do Arthur cresce com o tempo.",
-     "imagem": "loja2.jpg",
-     "texto": "até a *barba do Arthur* cresce"
-    },
-    {
-     "fala": "O resultado: mais de setenta milhões de cópias vendidas no mundo.",
-     "imagem": "loja3.jpg",
+     "fala": "O resultado: mais de setenta milhões de cópias!",
+     "imagens": [
+      "loja3.jpg",
+      "north.jpg"
+     ],
      "destaque": "+70 milhões",
-     "texto": "de cópias de *Red Dead 2*"
+     "texto": "de cópias *vendidas*"
     },
     {
-     "fala": "E você, já zerou Red Dead 2? Comenta aqui, e segue o Checkpoint Fatos pra um fato de game por dia!",
-     "imagem": "loja1.jpg"
+     "fala": "Você já zerou Red Dead 2? Comenta aqui e segue pra mais!",
+     "imagens": [
+      "loja1.jpg",
+      "loja2.jpg"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "zelda",
+   "gancho": "O cartucho que *guardava um segredo*",
+   "pergunta": "Qual é o *melhor Zelda*?",
+   "fonte": "Nintendo",
+   "tags": "#zelda #legendofzelda #nintendo #nes #retrogames",
+   "cenas": [
+    {
+     "fala": "Esse cartucho dourado tinha uma bateria dentro. Sabe pra quê?",
+     "imagens": [
+      "dourado.jpg",
+      "nes.jpg"
+     ]
+    },
+    {
+     "fala": "É The Legend of Zelda, que chegou ao NES americano em 1987.",
+     "imagens": [
+      "nes.jpg",
+      "cosplay.jpg"
+     ],
+     "destaque": "1987",
+     "texto": "chegou ao *NES* nos EUA"
+    },
+    {
+     "fala": "A bateria guardava o seu progresso. Foi um dos primeiros jogos de console a salvar!",
+     "imagens": [
+      "dourado.jpg",
+      "museu.jpg",
+      "nes.jpg"
+     ],
+     "texto": "um dos primeiros a *salvar*"
+    },
+    {
+     "fala": "E a ideia veio da infância do Miyamoto, explorando matas e cavernas no Japão.",
+     "imagens": [
+      "museu.jpg",
+      "botw.jpg"
+     ],
+     "texto": "inspirado na *infância* do criador"
+    },
+    {
+     "fala": "Qual é o melhor Zelda? Comenta aqui e segue pra mais!",
+     "imagens": [
+      "botw.jpg",
+      "cosplay.jpg"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "doom",
+   "gancho": "O jogo que roda *até em geladeira*",
+   "pergunta": "Em que lugar *você* rodaria Doom?",
+   "fonte": "id Software",
+   "tags": "#doom #idsoftware #pcgamer #retrogames",
+   "cenas": [
+    {
+     "fala": "Esse jogo já rodou em calculadora, em caixa eletrônico e até em geladeira.",
+     "imagens": [
+      "calc.jpg",
+      "quakecon.jpg"
+     ]
+    },
+    {
+     "fala": "É Doom, de 1993, criado por John Carmack e John Romero.",
+     "imagens": [
+      "carmack.jpg",
+      "romero.jpg"
+     ],
+     "destaque": "1993",
+     "texto": "de *Carmack* e *Romero*"
+    },
+    {
+     "fala": "Em 1997, o código foi liberado de graça, e os fãs levaram o jogo pra todo lado.",
+     "imagens": [
+      "carmack2.jpg",
+      "romero2.jpg"
+     ],
+     "destaque": "1997",
+     "texto": "código *liberado de graça*"
+    },
+    {
+     "fala": "Virou desafio: saiu um aparelho novo, alguém pergunta: roda Doom?",
+     "imagens": [
+      "calc.jpg",
+      "quakecon.jpg"
+     ],
+     "texto": "*roda Doom?*"
+    },
+    {
+     "fala": "Onde você rodaria Doom? Comenta aqui e segue pra mais!",
+     "imagens": [
+      "romero.jpg",
+      "calc.jpg"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "final-fantasy",
+   "gancho": "Por que é Final *se tem 16 jogos*?",
+   "pergunta": "Qual *Final Fantasy* você mais jogou?",
+   "fonte": "Square Enix, entrevistas de Hironobu Sakaguchi",
+   "tags": "#finalfantasy #squareenix #rpg #retrogames",
+   "cenas": [
+    {
+     "fala": "Se o nome é Final Fantasy, por que já tem dezesseis jogos principais?",
+     "imagens": [
+      "cosplay.jpg",
+      "cloud.jpg"
+     ]
+    },
+    {
+     "fala": "Em 1987, o criador Hironobu Sakaguchi disse que largaria os games se o jogo fracassasse.",
+     "imagens": [
+      "sakaguchi.jpg",
+      "premio.jpg"
+     ],
+     "destaque": "1987",
+     "texto": "ele ia *largar os games*"
+    },
+    {
+     "fala": "Era a fantasia final dele. E a Square também precisava muito de um sucesso.",
+     "imagens": [
+      "ff6.jpg",
+      "sakaguchi.jpg"
+     ],
+     "texto": "a *fantasia final* dele"
+    },
+    {
+     "fala": "Deu certo! A série já passou de cento e setenta milhões de cópias.",
+     "imagens": [
+      "premio.jpg",
+      "cloud.jpg"
+     ],
+     "destaque": "+170 milhões",
+     "texto": "de cópias da *série*"
+    },
+    {
+     "fala": "Qual você mais jogou? Comenta aqui e segue pra mais!",
+     "imagens": [
+      "cosplay.jpg",
+      "ff6.jpg"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "switch",
+   "gancho": "O recorde *mais rápido* da Nintendo",
+   "pergunta": "Já tem o *Switch 2*?",
+   "fonte": "Nintendo (resultados oficiais)",
+   "tags": "#nintendoswitch #switch2 #nintendo",
+   "cenas": [
+    {
+     "fala": "A Nintendo nunca tinha vendido um console tão rápido quanto esse.",
+     "imagens": [
+      "switch2.jpg",
+      "joycon2.jpg"
+     ]
+    },
+    {
+     "fala": "Em 2025, o Switch 2 vendeu três milhões e meio em apenas quatro dias.",
+     "imagens": [
+      "joycon2.jpg",
+      "switch2.jpg"
+     ],
+     "destaque": "4 dias",
+     "texto": "para vender *3,5 milhões*"
+    },
+    {
+     "fala": "O primeiro, de 2017, já misturava TV e portátil num aparelho só.",
+     "imagens": [
+      "dock.jpg",
+      "switch1.jpg"
+     ],
+     "destaque": "2017",
+     "texto": "TV e *portátil* num só"
+    },
+    {
+     "fala": "No novo, o controle encaixa com ímã e até vira mouse!",
+     "imagens": [
+      "joycon2.jpg",
+      "portatil.jpg"
+     ],
+     "texto": "o Joy-Con vira *mouse*"
+    },
+    {
+     "fala": "Você já tem o Switch 2? Comenta aqui e segue pra mais!",
+     "imagens": [
+      "switch2.jpg",
+      "portatil.jpg"
+     ]
     }
    ]
   },
   {
    "id": "fortnite-show",
-   "gancho": "Um show no Fortnite teve *12 milhões* de pessoas",
+   "gancho": "O show lotado *sem ninguém sair de casa*",
    "pergunta": "Você *estava lá*?",
    "fonte": "Epic Games",
    "tags": "#fortnite #travisscott #epicgames #games",
    "cenas": [
     {
-     "fala": "Mais de doze milhões de pessoas foram ao mesmo show, ao mesmo tempo. E ninguém saiu de casa!",
-     "imagem": "palco.jpg"
+     "fala": "Doze milhões de pessoas no mesmo show. E ninguém saiu de casa.",
+     "imagens": [
+      "palco.jpg",
+      "danca.jpg"
+     ]
     },
     {
-     "fala": "Em abril de 2020, o rapper Travis Scott fez um show dentro do Fortnite, com uma versão gigante dele andando pelo mapa.",
-     "imagem": "travis.jpg",
+     "fala": "Em abril de 2020, Travis Scott fez um show dentro do Fortnite.",
+     "imagens": [
+      "travis.jpg",
+      "palco.jpg"
+     ],
      "destaque": "2020",
-     "texto": "*Travis Scott* dentro do jogo"
+     "texto": "*Travis Scott* no Fortnite"
     },
     {
-     "fala": "Doze milhões e trezentos mil jogadores assistiram ao vivo à primeira apresentação. Somando todas as sessões, foram quase vinte e oito milhões.",
-     "imagem": "danca.jpg",
-     "destaque": "12,3 milhões",
-     "texto": "ao vivo, *ao mesmo tempo*"
+     "fala": "Uma versão gigante dele andava pelo mapa, no meio dos jogadores.",
+     "imagens": [
+      "travis.jpg",
+      "onibus.jpg"
+     ],
+     "texto": "um Travis *gigante* no mapa"
     },
     {
-     "fala": "Deu tão certo que outros artistas vieram depois, como a Ariana Grande, em 2021.",
-     "imagem": "cosplay.jpg",
-     "texto": "depois veio *Ariana Grande*"
+     "fala": "Somando todas as sessões, foram quase vinte e oito milhões de pessoas!",
+     "imagens": [
+      "danca.jpg",
+      "cosplay.jpg"
+     ],
+     "destaque": "28 milhões",
+     "texto": "somando *todas as sessões*"
     },
     {
-     "fala": "E o Fortnite é de graça: ganha dinheiro com roupas e danças. Só em 2018, faturou mais de cinco bilhões de dólares.",
-     "imagem": "onibus.jpg",
-     "destaque": "US$ 5 bi",
-     "texto": "em *2018*, num jogo *grátis*"
-    },
-    {
-     "fala": "E aí, você estava lá? Comenta aqui, e segue o Checkpoint Fatos pra um fato de game por dia!",
-     "imagem": "palco.jpg"
+     "fala": "Você estava lá? Comenta aqui e segue pra mais!",
+     "imagens": [
+      "palco.jpg",
+      "onibus.jpg"
+     ]
     }
    ]
   },
   {
-   "id": "mortal-kombat",
-   "gancho": "Mortal Kombat fez os games *ganharem classificação*",
-   "pergunta": "Qual é o *melhor fatality*?",
-   "fonte": "ESRB, Midway, audiências do Congresso dos EUA (1993)",
-   "tags": "#mortalkombat #fatality #retrogames #fliperama",
+   "id": "halo-2",
+   "gancho": "O jogo que *bateu o cinema* em 1 dia",
+   "pergunta": "Você jogou *Halo* no Xbox?",
+   "fonte": "Microsoft (2004)",
+   "tags": "#halo #halo2 #xbox #masterchief",
    "cenas": [
     {
-     "fala": "Sabe a classificação de idade na capa dos jogos? Ela existe por causa de Mortal Kombat!",
-     "imagem": "grupo.jpg"
+     "fala": "Em um único dia, esse jogo faturou mais que estreias de cinema.",
+     "imagens": [
+      "chief.jpg",
+      "fila.jpg"
+     ]
     },
     {
-     "fala": "Mortal Kombat chegou em 1992, com atores digitalizados e golpes finais violentos: os famosos fatalities.",
-     "imagem": "raiden.jpg",
-     "destaque": "1992",
-     "texto": "os famosos *fatalities*"
+     "fala": "Halo 2 saiu em 2004, com fila de madrugada em milhares de lojas.",
+     "imagens": [
+      "fila.jpg",
+      "xbox.jpg"
+     ],
+     "destaque": "2004",
+     "texto": "filas de *madrugada*"
     },
     {
-     "fala": "Muitos pais ficaram chocados, e o assunto foi parar no Congresso dos Estados Unidos, em 1993.",
-     "imagem": "kitana.jpg",
-     "destaque": "1993",
-     "texto": "o caso foi parar no *Congresso*"
+     "fala": "Foram cento e vinte e cinco milhões de dólares em vinte e quatro horas.",
+     "imagens": [
+      "xbox.jpg",
+      "chief2.jpg"
+     ],
+     "destaque": "US$ 125 mi",
+     "texto": "em *24 horas*"
     },
     {
-     "fala": "No ano seguinte nasceu a ESRB, que dá a classificação de idade dos games nos Estados Unidos.",
-     "imagem": "trio.jpg",
-     "destaque": "1994",
-     "texto": "nasceu a *ESRB*"
+     "fala": "E foi o jogo mais jogado da Xbox Live por quase dois anos!",
+     "imagens": [
+      "dupla.jpg",
+      "chief.jpg"
+     ],
+     "texto": "levou o *online* pro console"
     },
     {
-     "fala": "E no Super Nintendo, o sangue virou um suor cinza. A versão do Mega Drive, com sangue liberado por código, vendeu bem mais.",
-     "imagem": "grupo2.jpg",
-     "texto": "no Super Nintendo, o sangue virou *suor cinza*"
-    },
-    {
-     "fala": "E pra você, qual é o melhor fatality? Comenta aqui, e segue o Checkpoint Fatos pra um fato de game por dia!",
-     "imagem": "grupo.jpg"
+     "fala": "Você jogou Halo no Xbox? Comenta aqui e segue pra mais!",
+     "imagens": [
+      "chief2.jpg",
+      "dupla.jpg"
+     ]
     }
    ]
   },
   {
-   "id": "mario-64",
-   "gancho": "Mario 64 ensinou os games a *ficar em 3D*",
-   "pergunta": "Você *zerou 100%* o Mario 64?",
-   "fonte": "Nintendo",
-   "tags": "#mario64 #nintendo64 #mario #retrogames",
+   "id": "ps5",
+   "gancho": "O segredo do *gatilho* do PS5",
+   "pergunta": "PS5 *normal*, *Slim* ou *Pro*?",
+   "fonte": "Sony Interactive Entertainment",
+   "tags": "#ps5 #playstation5 #dualsense #sony",
    "cenas": [
     {
-     "fala": "Andar em 3D com câmera livre parece normal hoje. Mas quem ensinou isso pros games foi Super Mario 64!",
-     "imagem": "n64.jpg"
+     "fala": "O gatilho desse controle muda de peso enquanto você joga.",
+     "imagens": [
+      "gatilhos.jpg",
+      "dualsense.jpg"
+     ]
     },
     {
-     "fala": "Ele saiu em 1996, junto com o Nintendo 64, e foi um dos primeiros jogos de plataforma em 3D de verdade.",
-     "imagem": "cartucho.jpg",
-     "destaque": "1996",
-     "texto": "junto com o *Nintendo 64*"
+     "fala": "No PS5, ele fica duro ou leve conforme a ação. Puxar um arco dá resistência de verdade.",
+     "imagens": [
+      "dualsense.jpg",
+      "gatilhos.jpg"
+     ],
+     "texto": "gatilhos *adaptáveis*"
     },
     {
-     "fala": "O controle tinha um direcional analógico: o Mario andava devagar ou corria conforme a força do seu dedo.",
-     "imagem": "controle.jpg",
-     "texto": "o *analógico* controlava a velocidade"
+     "fala": "E a vibração imita até chuva e areia!",
+     "imagens": [
+      "jogando.jpg",
+      "dualsense.jpg"
+     ],
+     "texto": "imita *chuva e areia*"
     },
     {
-     "fala": "E a câmera tinha explicação: era o Lakitu, aquele da nuvem, filmando o Mario o jogo todo.",
-     "imagem": "cores.jpg",
-     "texto": "a câmera era o *Lakitu* filmando"
+     "fala": "Lançado em 2020, o PS5 ficou meses esgotado e já passou de oitenta milhões.",
+     "imagens": [
+      "ps5.jpg",
+      "familia.jpg"
+     ],
+     "destaque": "+80 milhões",
+     "texto": "de *PS5* vendidos"
     },
     {
-     "fala": "Pra zerar cem por cento, são cento e vinte estrelas. E o jogo vendeu quase doze milhões de cópias.",
-     "imagem": "museu.jpg",
-     "destaque": "120",
-     "texto": "estrelas para *zerar 100%*"
-    },
-    {
-     "fala": "E você, zerou cem por cento o Mario 64? Comenta aqui, e segue o Checkpoint Fatos pra um fato de game por dia!",
-     "imagem": "n64.jpg"
-    }
-   ]
-  },
-  {
-   "id": "botoes-playstation",
-   "gancho": "Os símbolos do PlayStation *têm significado*",
-   "pergunta": "Você *sabia* dessa?",
-   "fonte": "Sony, entrevista de Teiyu Goto (2010)",
-   "tags": "#playstation #ps1 #dualshock #sony",
-   "cenas": [
-    {
-     "fala": "Os símbolos do controle do PlayStation não foram escolhidos à toa!",
-     "imagem": "simbolos.jpg"
-    },
-    {
-     "fala": "Quem criou foi o designer Teiyu Goto, no primeiro PlayStation. Cada símbolo tem um significado e uma cor.",
-     "imagem": "ps1.jpg",
-     "texto": "criados por *Teiyu Goto*"
-    },
-    {
-     "fala": "O triângulo é o ponto de vista, a cabeça ou a direção. E o quadrado é uma folha de papel, pra menus e documentos.",
-     "imagem": "dualshock.jpg",
-     "texto": "triângulo é *ponto de vista*, quadrado é *papel*"
-    },
-    {
-     "fala": "Já a bolinha e o X são sim e não, como no Japão. Por isso, lá, a bolinha confirmava e o X cancelava.",
-     "imagem": "console.jpg",
-     "texto": "bolinha é *sim*, X é *não*"
-    },
-    {
-     "fala": "No PS5, a Sony padronizou: agora o X confirma no mundo todo, até no Japão.",
-     "imagem": "geracoes.jpg",
-     "texto": "no PS5, o *X confirma* em todo lugar"
-    },
-    {
-     "fala": "E você, sabia dessa? Comenta aqui, e segue o Checkpoint Fatos pra um fato de game por dia!",
-     "imagem": "simbolos.jpg"
-    }
-   ]
-  },
-  {
-   "id": "konami-code",
-   "gancho": "O código mais famoso dos games nasceu de um jogo *difícil demais*",
-   "pergunta": "Você já *usou* esse código?",
-   "fonte": "Konami, entrevistas de Kazuhisa Hashimoto",
-   "tags": "#konamicode #konami #contra #nes #retrogames",
-   "cenas": [
-    {
-     "fala": "Cima, cima, baixo, baixo, esquerda, direita, esquerda, direita, B, A. Conhece?",
-     "imagem": "codigo.jpg"
-    },
-    {
-     "fala": "É o Código Konami. Kazuhisa Hashimoto criou o código enquanto adaptava Gradius pro Nintendinho, porque achava o jogo difícil demais pra testar.",
-     "imagem": "controle.jpg",
-     "texto": "criado para *testar Gradius*"
-    },
-    {
-     "fala": "O código dava todos os power-ups da nave. E ele simplesmente esqueceu de tirar antes do jogo ser lançado!",
-     "imagem": "nes.jpg",
-     "texto": "ele *esqueceu de tirar* o código"
-    },
-    {
-     "fala": "Ficou famoso mesmo em Contra, no NES: o código dava trinta vidas. Pra muita gente, era o único jeito de zerar.",
-     "imagem": "museu.jpg",
-     "destaque": "30 vidas",
-     "texto": "no *Contra* do Nintendinho"
-    },
-    {
-     "fala": "Depois virou segredo escondido em centenas de jogos e até em sites. Tenta digitar num site: às vezes funciona!",
-     "imagem": "controles.jpg",
-     "texto": "escondido em *jogos e sites*"
-    },
-    {
-     "fala": "E você, já usou esse código? Comenta aqui, e segue o Checkpoint Fatos pra um fato de game por dia!",
-     "imagem": "codigo.jpg"
+     "fala": "Normal, Slim ou Pro? Comenta aqui e segue pra mais!",
+     "imagens": [
+      "dualsense.jpg",
+      "ps5.jpg"
+     ]
     }
    ]
   }

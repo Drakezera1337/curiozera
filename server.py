@@ -505,8 +505,11 @@ def registrar_rede(data, rede, **campos):
 def textos_da_rede(info, rede):
     """Título e descrição: os editados no app ou, se não houver, os automáticos."""
     t = (info.get("textos") or {}).get(rede) or {}
+    legenda_rede = info.get("legenda") or ""
+    if rede == "tiktok":  # lá a conta tem ponto no nome
+        legenda_rede = legenda_rede.replace("@checkpointfatos", "@checkpoint.fatos")
     return {"titulo": t.get("titulo") or info.get("titulo_yt") or info.get("gancho") or "",
-            "descricao": t.get("descricao") or info.get("legenda") or "",
+            "descricao": t.get("descricao") or legenda_rede,
             "privacidade": t.get("privacidade") or "publico"}
 
 

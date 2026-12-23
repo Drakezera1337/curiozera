@@ -2,7 +2,7 @@
 
 Item da pauta (pauta/fila.json):
   {"id", "gancho", "pergunta", "fonte", "tags",
-   "cenas": [ {"fala": "texto narrado", "imagem": "arquivo.jpg", "destaque": "...", "texto": "..."},
+   "cenas": [ {"fala": "texto narrado", "imagens": ["a.jpg", "b.jpg"], "destaque": "...", "texto": "..."},
               {"fala": "...", "grafico": {"titulo": "...", "sub": "...", "unidade": "mi",
                                           "barras": [["PS2", 160], ["Xbox", 24]]}, "texto": "..."} ]}
   A 1ª cena é a abertura (mostra o gancho); a última é a pergunta + chamada final.
@@ -21,8 +21,14 @@ TRAB = os.path.join(AQUI, "trabalho")
 SAIDA = os.path.join(AQUI, "saida")
 IMAGENS = os.path.join(AQUI, "..", "pauta", "imagens")
 SEM_JANELA = getattr(subprocess, "CREATE_NO_WINDOW", 0)
-FOLGA = 0.45          # silêncio depois de cada fala
-CARD = (960, 700)
+FOLGA = 0.12          # silêncio depois de cada fala (ritmo rápido)
+FINAL = 0.9           # respiro no fim, para dar tempo de comentar
+CARD = (1080, 1920)     # a foto cobre a tela inteira
+PLANO = 2.4           # segundos por imagem
+# (zoom inicial, zoom final, origem do zoom)
+# altura do assunto na foto (0 = topo, 1 = pé), para as que não têm o assunto no meio
+FOCO = {f: 0.74 for f in ("loja1.jpg", "loja2.jpg", "loja3.jpg", "uncharted.jpg", "ragnarok.jpg", "ragnarok_disco.jpg")}
+ENQUADRES = [(1.0, 1.09, "50% 40%"), (1.42, 1.3, "50% 36%"), (1.22, 1.34, "42% 42%"), (1.5, 1.4, "58% 38%")]
 
 
 def marca(txt, tag="hl"):
@@ -33,36 +39,67 @@ def marca(txt, tag="hl"):
 
 
 def preparar_card(origem, destino):
-    """Foto inteira (sem cortar o assunto) sobre um fundo desfocado da própria foto."""
+    """Foto grande, de ponta a ponta. Corta um pouco dos lados; o que faltar é a própria foto desfocada."""
     im = Image.open(origem).convert("RGB")
-    W, H = CARD[0] * 2, CARD[1] * 2
-    fundo = im.copy()
-    esc = max(W / fundo.width, H / fundo.height)
-    fundo = fundo.resize((int(fundo.width * esc) + 1, int(fundo.height * esc) + 1), Image.LANCZOS)
-    fundo = fundo.crop(((fundo.width - W) // 2, (fundo.height - H) // 2, (fundo.width - W) // 2 + W, (fundo.height - H) // 2 + H))
-    fundo = ImageEnhance.Brightness(fundo.filter(ImageFilter.GaussianBlur(40))).enhance(0.45)
-    # foto de produto em fundo liso (ex.: branco): completa com a própria cor do fundo
-    px = im.convert("RGB").resize((64, 64))
+    W, H = int(CARD[0] * 1.35), int(CARD[1] * 1.35)
+    encher, caber = max(W / im.width, H / im.height), min(W / im.width, H / im.height)
+    # foto de produto em fundo liso (ex.: branco): inteira, completada com a própria cor do fundo
+    px = im.resize((64, 64))
     borda = [px.getpixel((x, y)) for x in range(64) for y in (0, 63)] + [px.getpixel((x, y)) for y in range(64) for x in (0, 63)]
-    media = tuple(sum(c[k] for c in borda) // len(borda) for k in range(3))
-    desvio = max(max(abs(c[k] - media[k]) for c in borda) for k in range(3))
-    if desvio < 18:
-        fundo = Image.new("RGB", (W, H), media)
-    # a foto cobre o card se a proporção for parecida; senão cabe inteira
-    ra, rc = im.width / im.height, W / H
-    if abs(ra - rc) / rc < 0.18:
-        esc = max(W / im.width, H / im.height)
+    media = tuple(sorted(c[k] for c in borda)[len(borda) // 2] for k in range(3))
+    iguais = sum(max(abs(c[k] - media[k]) for k in range(3)) < 18 for c in borda) / len(borda)
+    if iguais > 0.8:
+        fundo, esc = Image.new("RGB", (W, H), media), min(caber * 0.92, H * 0.48 / im.height)
     else:
-        esc = min(W / im.width, H / im.height) * 0.94
-    f = im.resize((int(im.width * esc), int(im.height * esc)), Image.LANCZOS)
-    fundo.paste(f, ((W - f.width) // 2, (H - f.height) // 2))
+        esc = min(encher, max(W / im.width, min(H * 0.52 / im.height, caber * 1.35)))   # preenche a largura
+        fundo = im.resize((int(im.width * encher) + 1, int(im.height * encher) + 1), Image.LANCZOS)
+        x, y = (fundo.width - W) // 2, (fundo.height - H) // 2
+        fundo = fundo.crop((x, y, x + W, y + H)).filter(ImageFilter.GaussianBlur(45))
+        fundo = ImageEnhance.Brightness(fundo).enhance(0.6)
+    f = im.resize((int(im.width * esc) + 1, int(im.height * esc) + 1), Image.LANCZOS)
+    # o assunto da foto vai para o meio da área livre (entre o cabeçalho e os textos); bordas esfumadas
+    foco = FOCO.get(os.path.basename(origem), 0.5)
+    y = int(H * 0.385 - f.height * foco)
+    if f.height > H * 0.77:
+        y = min(0, y)
+    masc = Image.new("L", f.size, 255)
+    if f.height < H:
+        borda_y = int(H * 0.035)
+        masc = Image.new("L", f.size, 0)
+        masc.paste(255, (0, borda_y, f.width, f.height - borda_y))
+        masc = masc.filter(ImageFilter.GaussianBlur(borda_y * 0.45))
+    fundo.paste(f, ((W - f.width) // 2, y), masc)
     fundo.save(destino, quality=90)
 
 
-def html_cena(i, n, c, item, creditos, cta_frac):
+def fotos_da_cena(c):
+    return c.get("imagens") or ([c["imagem"]] if c.get("imagem") else [])
+
+
+def planos(c, usos):
+    """Troca de imagem a cada ~2,5 s. Foto que volta aparece em outro enquadramento (mais perto)."""
+    fotos = fotos_da_cena(c)
+    n = max(len(fotos), round(c["_d"] / PLANO)) if fotos else 0
+    saida = []
+    for k in range(n):
+        f = fotos[k % len(fotos)]
+        usos[f] = usos.get(f, 0) + 1
+        saida.append((f, ENQUADRES[(usos[f] - 1) % len(ENQUADRES)], c["_t"] + c["_d"] * k / n, c["_d"] / n))
+    return saida
+
+
+def html_cena(i, n, c, item, creditos, usos):
     cid = f"c{i}"
     partes = [f'<div id="{cid}" class="cena clip" data-start="{c["_t"]:.2f}" data-duration="{c["_d"]:.2f}" data-track-index="2">']
-    if c.get("grafico"):
+    if fotos_da_cena(c):
+        partes.append('<div class="card">')
+        for f, (z0, z1, origem), t, d in planos(c, usos):
+            cred = creditos.get(f, "")
+            partes.append(f'<div class="foto" data-t="{t:.2f}" data-d="{d:.2f}" data-z0="{z0}" data-z1="{z1}" data-o="{origem}">'
+                          f'<img src="assets/img/{html.escape(f)}" alt="">'
+                          + (f'<div class="credito">{html.escape(cred)}</div>' if cred else "") + "</div>")
+        partes.append(f'<div class="sombra{" forte" if c.get("grafico") else ""}"></div></div>')
+    if c.get("grafico"):   # o gráfico fica por cima das fotos, escurecidas
         g = c["grafico"]
         mx = max(v for _, v in g["barras"])
         linhas = []
@@ -73,28 +110,18 @@ def html_cena(i, n, c, item, creditos, cta_frac):
                           f'<div class="val">0</div></div></div>')
         partes.append(f'<div class="graf"><h3>{marca(g["titulo"])}</h3><div class="sub">{html.escape(g.get("sub", ""))}</div>'
                       f'<div class="linhas">{"".join(linhas)}</div></div>')
-    elif c.get("imagem"):
-        cred = creditos.get(c["imagem"], "")
-        partes.append(f'<div class="card"><img src="assets/img/{html.escape(c["imagem"])}" alt="">'
-                      + (f'<div class="credito">{html.escape(cred)}</div>' if cred else "") + "</div>")
     partes.append('<div class="baixo">')
     if i == 0:
-        partes.append('<div class="tag">VOCÊ SABIA?</div>')
-        partes.append(f'<div class="titulo" data-fit="200">{marca(item["gancho"])}</div>')
+        partes.append(f'<div class="titulo" data-fit="250">{marca(item["gancho"])}</div>')
     elif i == n - 1:
         partes.append(f'<div class="titulo" data-fit="170">{marca(item["pergunta"])}</div>')
-        partes.append('<div class="comenta">Comenta aí 👇</div>')
+        partes.append('<div class="comenta">Comenta aí 👇 e siga o Checkpoint Fatos</div>')
     else:
         if c.get("destaque"):
             partes.append(f'<div class="linha-num"><div class="destaque" data-fit="120">{html.escape(c["destaque"])}</div></div>')
         if c.get("texto"):
             partes.append(f'<div class="texto" data-fit="{140 if c.get("destaque") else 250}">{marca(c["texto"], "b")}</div>')
     partes.append("</div>")
-    if i == n - 1:
-        partes.append('<div id="cta"><div id="cta-logo"><img src="assets/logo_cf.png" alt=""></div>'
-                      '<div id="cta-linha1">Um fato de game por dia</div>'
-                      '<div id="cta-linha2">Instagram · TikTok · YouTube</div>'
-                      '<div id="cta-zap">Siga @checkpointfatos</div></div>')
     partes.append("</div>")
     return "\n".join(partes)
 
@@ -119,7 +146,7 @@ def grupos_legenda(fala, palavras, max_chars=24):
     return grupos
 
 
-def html_legendas(cenas, cta_t):
+def html_legendas(cenas):
     """Legenda palavra por palavra (Archivo/Manrope), embaixo do texto da cena."""
     blocos = []
     k = 0
@@ -134,10 +161,6 @@ def html_legendas(cenas, cta_t):
         for g, ws in enumerate(grupos):
             ini = base + ws[0]["t"] - 0.05
             prox = base + grupos[g + 1][0]["t"] - 0.05 if g + 1 < len(grupos) else min(fim_cena - 0.3, base + ws[-1]["t"] + ws[-1]["d"] + 0.5)
-            if i == len(cenas) - 1:
-                if ini >= cta_t:
-                    break
-                prox = min(prox, cta_t)
             dur = max(0.2, prox - ini)
             spans = "".join(f'<span data-t="{base + w["t"]:.3f}">{html.escape(w["p"])}</span> ' for w in ws)
             blocos.append(f'<div id="lg{k}" class="leg clip" data-start="{ini:.2f}" data-duration="{dur:.2f}" data-track-index="6">'
@@ -164,23 +187,23 @@ def montar(item, numero, pasta):
         mp3 = os.path.join(pasta, f"voz{i}.mp3")
         d = falar(c["fala"], mp3)
         c["_voz"], c["_vd"], c["_t"] = mp3, d, t
-        c["_d"] = round(d + FOLGA + (0.25 if i == 0 else 0) + (2.6 if i == len(cenas) - 1 else 0), 2)
+        c["_d"] = round(d + FOLGA + (FINAL if i == len(cenas) - 1 else 0), 2)
         t += c["_d"]
-        if c.get("imagem"):
-            preparar_card(os.path.join(pimg, c["imagem"]), os.path.join(pasta, "assets", "img", c["imagem"]))
+        for f in fotos_da_cena(c):
+            destino = os.path.join(pasta, "assets", "img", f)
+            if not os.path.exists(destino):
+                preparar_card(os.path.join(pimg, f), destino)
     dur = round(t, 2)
     n = len(cenas)
-    # a chamada final aparece depois que a pergunta foi narrada (fala da última cena: pergunta + convite)
-    ult = cenas[-1]
-    cta_frac = min(0.62, (ult["_vd"] * 0.5) / ult["_d"])
-    nb = n - 1
+    nb = n
+    usos = {}
     s = open(os.path.join(AQUI, "modelo.html"), encoding="utf-8").read()
     rep = {
         "{{DUR}}": f"{dur}", "{{NUMERO}}": str(numero), "{{NBARRAS}}": str(nb),
         "{{BARRAS}}": "".join(f'<div class="barra"><i id="b{k+1}"></i></div>' for k in range(nb)),
-        "{{CENAS_HTML}}": "\n".join(html_cena(i, n, c, item, creditos, cta_frac) for i, c in enumerate(cenas)),
-        "{{LEGENDAS}}": html_legendas(cenas, ult["_t"] + ult["_d"] * cta_frac),
-        "{{CENAS}}": json.dumps([{"id": f"c{i}", "t": c["_t"], "d": c["_d"], "cta": round(cta_frac, 3) if i == n - 1 else 0}
+        "{{CENAS_HTML}}": "\n".join(html_cena(i, n, c, item, creditos, usos) for i, c in enumerate(cenas)),
+        "{{LEGENDAS}}": html_legendas(cenas),
+        "{{CENAS}}": json.dumps([{"id": f"c{i}", "t": c["_t"], "d": c["_d"]}
                                  for i, c in enumerate(cenas)]),
     }
     for a, b in rep.items():
