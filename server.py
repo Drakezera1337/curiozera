@@ -47,6 +47,7 @@ DIAS_GUARDAR_VIDEO = 3      # apaga do GitHub os videos postados ha mais dias qu
 
 sys.path.insert(0, os.path.join(BASE_DIR, "video"))
 _lock = threading.RLock()
+_gist = threading.Lock()
 _acordar = threading.Event()
 _webpush = None
 
@@ -640,10 +641,16 @@ def estado_publico():
 def publicar_gist():
     if not ler_dados().get("gist_id"):
         return
-    try:
-        gist_request("PATCH", {"files": {"curiozera.json": {"content": json.dumps(estado_publico(), ensure_ascii=False)}}})
-    except Exception as exc:  # noqa: BLE001
-        print(f"[gist] nao publicou: {exc}")
+    with _gist:  # dois envios juntos (Instagram + redes) davam "409 Conflict" no GitHub
+        for espera in (2, 5, 0):
+            try:
+                gist_request("PATCH", {"files": {"curiozera.json": {"content": json.dumps(estado_publico(), ensure_ascii=False)}}})
+                return
+            except Exception as exc:  # noqa: BLE001
+                if not espera or getattr(exc, "code", 0) not in (409, 500, 502, 503):
+                    print(f"[gist] nao publicou: {exc}")
+                    return
+                time.sleep(espera)
 
 
 def ler_gist():

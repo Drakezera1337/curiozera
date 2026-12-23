@@ -15,6 +15,7 @@ Se o site pedir captcha ou verificação, o robô para e avisa: quem resolve é 
 import json
 import os
 import re
+import shutil
 import socket
 import sqlite3
 import subprocess
@@ -377,43 +378,105 @@ def tt_conta(ff):
     raise Falha("erro", "O TikTok Studio não abriu direito ou não mostrou a conta.")
 
 
-def tt_video(ff, descricao):
-    """Link do vídeo com esta legenda na lista de publicações do Studio (ou None)."""
+def sem_enfeite(t):
+    """Texto sem espaços repetidos nem emoji/símbolo no começo (para comparar legendas)."""
+    return re.sub(r"^[^\w]+", "", junto(t))
+
+
+def tt_itens(ff):
+    """[(link, legenda)] da lista de publicações do Studio, do mais novo para o mais velho."""
+    itens = {}
     try:
         for a in ff.todos('a[href*="/video/"]'):
-            t = junto(a.texto())
-            if len(t) >= 15 and t[:25] == junto(descricao)[:25]:
-                h = a.attr("href")
-                return h if h.startswith("http") else "https://www.tiktok.com" + h
-    except ErroSite:
-        pass
-    return None
+            h, t = a.attr("href") or "", junto(a.texto())
+            h = h if h.startswith("http") else "https://www.tiktok.com" + h
+            if len(t) > len(itens.get(h, "")) or h not in itens:
+                itens[h] = t
+    except ErroSite:   # a página trocou no meio da leitura
+        return []
+    return list(itens.items())
+
+
+def tt_video(ff, descricao):
+    """Link do vídeo desta legenda na lista (ou None). Basta o começo: serve também para o que saiu só com o título."""
+    alvo = sem_enfeite(descricao)[:25]
+    return next((h for h, t in tt_itens(ff) if alvo and sem_enfeite(t)[:25] == alvo), None)
+
+
+def tt_legenda_certa(t, descricao):
+    """A lista pode cortar o fim da legenda; o começo tem de ser igual e passar do título."""
+    t, d = junto(t).rstrip(".… "), junto(descricao)
+    return len(t) >= min(len(d), 80) and d.startswith(t[:len(d)])
+
+
+def tt_digitar(ff, descricao):
+    """Digita a legenda e confere o texto que o site guardou. True se ficou igual."""
+    css_ed = '[contenteditable="true"]'
+    for _ in range(3):  # a lista de sugestões de #/@ às vezes acrescenta algo: confere e digita de novo
+        ff.precisa(css_ed, 40, nome="a legenda do TikTok").digitar(descricao)
+
+        def igual():
+            e = ff.precisa(css_ed, nome="a legenda do TikTok")
+            return junto(e.texto_guardado() or "") == junto(e.texto()) == junto(descricao)
+        if esperar(igual, 8):
+            return True
+    return False
+
+
+def tt_corrigir(ff, link, descricao):
+    """Edita a legenda de um vídeo já publicado e confirma na lista."""
+    vid = re.search(r"/video/(\d+)", link).group(1)
+    ff.ir(f"https://www.tiktok.com/tiktokstudio/upload/post/{vid}?from=creator_center")
+    ff.precisa('[contenteditable="true"]', 40, nome="a legenda do TikTok")
+    time.sleep(5)
+    if not tt_digitar(ff, descricao):
+        return False
+    salvar = [b for b in ff.todos("button") if re.fullmatch(r"salvar|save", b.texto(), re.I) and b.visivel()]
+    if len(salvar) != 1 or not esperar(salvar[0].liberado, 30):
+        return False
+    antes = ff.url
+    salvar[0].clicar()
+    if not esperar(lambda: ff.url != antes, 25):
+        return False
+    time.sleep(3)
+    return tt_conferir(ff, link, descricao)
+
+
+def tt_conferir(ff, link, descricao):
+    ff.ir(URL["tt_lista"])
+    return bool(esperar(lambda: tt_legenda_certa(dict(tt_itens(ff)).get(link, ""), descricao), 30, 2))
+
+
+def tt_arquivo(video, titulo):
+    """Cópia do vídeo com o título no nome: é o nome do arquivo que o TikTok usa se ignorar a legenda."""
+    nome = re.sub(r"\s+", " ", re.sub(r'[<>:"/\\|?*\x00-\x1f]|#shorts', "", titulo or ""))[:120].strip(" .")
+    if not nome:
+        return video
+    pasta = os.path.join(PASTA, "envio")
+    shutil.rmtree(pasta, ignore_errors=True)   # sobras do envio anterior (só cópias)
+    os.makedirs(pasta, exist_ok=True)
+    return shutil.copy2(video, os.path.join(pasta, nome + ".mp4"))
 
 
 def tt_postar(ff, job, estado):
     conta = tt_conta(ff)
     exigir_conta(conta)
     descricao = job["descricao"][:2100].strip()
-    if not job.get("ensaio"):
-        ff.ir(URL["tt_lista"])
-        ja = esperar(lambda: tt_video(ff, descricao), 15, 2)
-        if ja:  # uma tentativa anterior já tinha publicado: não posta em dobro
+    ff.ir(URL["tt_lista"])
+    ja = esperar(lambda: tt_video(ff, descricao), 15, 2)
+    if ja and not job.get("ensaio"):  # uma tentativa anterior já tinha publicado: não posta em dobro
+        if tt_conferir(ff, ja, descricao) or tt_corrigir(ff, ja, descricao):
             return {"conta": conta, "link": ja}
+        estado["clicou"] = True
+        raise Falha("conferir", "O vídeo está no TikTok, mas a legenda saiu errada. Edite a legenda por lá.")
+    antigos = {h for h, _ in tt_itens(ff)}
     ff.ir(URL["tt_envio"])
-    ff.precisa('input[type="file"]', 60, visivel=False, nome="o campo de vídeo do TikTok").arquivo(job["video"])
+    ff.precisa('input[type="file"]', 60, visivel=False, nome="o campo de vídeo do TikTok").arquivo(
+        tt_arquivo(job["video"], job.get("titulo")))
     css_ed = '[contenteditable="true"]'
     ff.precisa(css_ed, 120, nome="a legenda do TikTok")
     time.sleep(4)
-    editor = ff.precisa(css_ed, nome="a legenda do TikTok")
-    certo = False
-    for _ in range(3):  # a lista de sugestões de #/@ às vezes acrescenta algo: confere e digita de novo
-        editor.digitar(descricao)
-        time.sleep(2)
-        editor = ff.precisa(css_ed, nome="a legenda do TikTok")
-        certo = junto(editor.texto_guardado()) == junto(editor.texto()) == junto(descricao)
-        if certo:
-            break
-    if not certo:
+    if not tt_digitar(ff, descricao):
         raise Falha("erro", "A legenda do TikTok não entrou como esperado. Nada foi publicado.")
     botao = ff.precisa('[data-e2e="post_video_button"]', 60, nome="o botão Publicar do TikTok")
 
@@ -422,6 +485,10 @@ def tt_postar(ff, job, estado):
         return botao.liberado()
     if not esperar(liberado, 900, 3):
         raise Falha("erro", "O envio do arquivo para o TikTok não terminou. Nada foi publicado.")
+    time.sleep(3)
+    e = ff.precisa(css_ed, nome="a legenda do TikTok")
+    if junto(e.texto_guardado() or "") != junto(descricao) and not tt_digitar(ff, descricao):
+        raise Falha("erro", "O TikTok trocou a legenda durante o envio. Nada foi publicado.")
     if job.get("ensaio"):
         return {"conta": conta, "link": ""}
     antes = ff.url
@@ -446,8 +513,21 @@ def tt_postar(ff, job, estado):
     if not esperar(publicou_seguro, 120, 2):
         checar_verificacao(ff)
         raise Falha("conferir", "Cliquei em Publicar, mas o TikTok não confirmou. Confira no perfil.")
-    link = esperar(lambda: tt_video(ff, descricao), 25, 2)
-    return {"conta": conta, "link": link or f"https://www.tiktok.com/@{conta}"}
+    # confere o que foi ao ar de verdade: o TikTok já publicou com o nome do arquivo no lugar da legenda
+    ff.ir(URL["tt_lista"])
+
+    def novo():
+        itens = tt_itens(ff)
+        return next((h for h, _ in itens if h not in antigos), None) if antigos else tt_video(ff, descricao)
+    link = esperar(novo, 60, 3)
+    if not link:
+        raise Falha("conferir", "O TikTok publicou, mas o vídeo não apareceu na lista. Confira no perfil.")
+    corrigida = False
+    if not tt_conferir(ff, link, descricao):
+        corrigida = tt_corrigir(ff, link, descricao)
+        if not corrigida:
+            raise Falha("conferir", "O vídeo está no TikTok, mas a legenda saiu errada. Edite a legenda por lá.")
+    return {"conta": conta, "link": link, "corrigida": corrigida}
 
 
 def executar(acao, rede, job=None, perfil=None):
