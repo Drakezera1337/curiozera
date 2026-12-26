@@ -29,7 +29,7 @@ R = [
  ("E quem venceu a guerra? O Super Nintendo: quase cinquenta milhões contra trinta.", "GRAFICO megadrive rivais", "", "deu *trabalho* pro Mario"),
  ("Você é time Sonic ou time Mario?", "rivais sonic", "", "")]),
 ("konami-code", "O código que *esqueceram* dentro do jogo", [
- ("Cima, cima, baixo, baixo, esquerda, direita, esquerda, direita, B, A.", "codigo controle", "", ""),
+ ("Cima, cima, baixo, baixo, esquerda, direita, esquerda, direita, B, A.", "controle codigo", "", ""),
  ("Esse código existe porque um programador achou o jogo difícil demais pra testar.", "controles nes", "", "o jogo era *difícil demais*"),
  ("Kazuhisa Hashimoto criou o atalho pra versão de Gradius do Nintendinho.", "controle museu", "", "criado para *testar Gradius*"),
  ("E esqueceu de tirar antes do lançamento! Depois, em Contra, ele dava trinta vidas.", "nes controles controle", "30 vidas", "no *Contra* do Nintendinho"),

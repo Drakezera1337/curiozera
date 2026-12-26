@@ -110,6 +110,8 @@ def html_cena(i, n, c, item, creditos, usos):
                           f'<div class="val">0</div></div></div>')
         partes.append(f'<div class="graf"><h3>{marca(g["titulo"])}</h3><div class="sub">{html.escape(g.get("sub", ""))}</div>'
                       f'<div class="linhas">{"".join(linhas)}</div></div>')
+    if i == 0:   # abertura: a frase principal, enorme, no meio da tela nos 2 primeiros segundos
+        partes.append(f'<div class="abre"><div class="abre-t" data-fit="860">{marca(item["gancho"])}</div></div>')
     partes.append('<div class="baixo">')
     if i == 0:
         partes.append(f'<div class="titulo" data-fit="250">{marca(item["gancho"])}</div>')

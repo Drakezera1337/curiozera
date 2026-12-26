@@ -43,6 +43,8 @@ html, body { width:1080px; height:1920px; overflow:hidden; background:var(--bg);
   background:rgba(0,0,0,.6); }
 .baixo { position:absolute; left:60px; right:60px; top:1140px; height:290px; text-shadow:0 4px 18px rgba(0,0,0,.75); display:flex; flex-direction:column; justify-content:flex-start; }
 .tag { align-self:flex-start; background:var(--amarelo); color:#0A0E17; font-weight:800; font-size:36px; letter-spacing:.06em; padding:10px 26px; border-radius:12px; }
+.abre { position:absolute; left:0; top:0; width:1080px; height:1920px; background:rgba(7,10,16,.26); z-index:4; }
+.abre-t { position:absolute; left:60px; width:960px; top:390px; max-height:none; font-family:"Archivo Black"; font-size:168px; line-height:1.04; letter-spacing:-.03em; text-shadow:0 6px 30px rgba(0,0,0,.9); }
 .titulo { font-family:"Archivo Black"; font-weight:400; font-size:88px; line-height:1.05; letter-spacing:-.02em; }
 .hl { color:#0A0E17; text-shadow:none; background:linear-gradient(transparent 8%, var(--amarelo) 8%, var(--amarelo) 92%, transparent 92%); padding:0 8px; border-radius:8px; box-decoration-break:clone; -webkit-box-decoration-break:clone; }
 .linha-num { display:flex; align-items:baseline; gap:22px; }
@@ -84,7 +86,7 @@ html, body { width:1080px; height:1920px; overflow:hidden; background:var(--bg);
 <script>
 document.querySelectorAll("[data-fit]").forEach(function(el){
   var max = +el.getAttribute("data-fit"); var fs = parseFloat(getComputedStyle(el).fontSize);
-  while (el.scrollHeight > max && fs > 30) { fs -= 3; el.style.fontSize = fs + "px"; }
+  while ((el.scrollHeight > max || el.scrollWidth > el.clientWidth) && fs > 30) { fs -= 3; el.style.fontSize = fs + "px"; }
 });
 var tl = gsap.timeline({ paused: true });
 var CENAS = {{CENAS}};   // [{id, t, d, tipo}]
@@ -106,6 +108,14 @@ CENAS.forEach(function(c, idx){
     tl.fromTo(img, { scale: z0 }, { scale: z1, duration: Math.max(.1, d - .28), ease: "none", immediateRender: false }, t + .28);
   });
   if (textos.length) tl.fromTo(textos, { y: 50, opacity: idx === 0 ? 1 : 0 }, { y: 0, opacity: 1, duration: .3, ease: "power3.out", stagger: .08 }, c.t + .05);
+  // abertura: já nasce na tela (é a capa do vídeo), cresce de leve e sai; aí entra o título pequeno embaixo
+  document.querySelectorAll(raiz + " .abre").forEach(function(ab){
+    var sai = c.t + Math.min(2, c.d * .6), tx = ab.querySelector(".abre-t");
+    tx.style.top = (430 + Math.max(0, (860 - tx.scrollHeight) / 2)) + "px";
+    tl.fromTo(tx, { scale: .93, transformOrigin: "0% 50%" }, { scale: 1, duration: .25, ease: "power3.out" }, c.t);
+    tl.fromTo(ab, { opacity: 1 }, { opacity: 0, duration: .07, ease: "none" }, sai);
+    tl.fromTo(raiz + " .baixo", { opacity: 0 }, { opacity: 1, duration: .1, ease: "none" }, sai + .07);
+  });
   document.querySelectorAll(raiz + " .destaque").forEach(function(el){
     tl.fromTo(el, { scale: .6, transformOrigin: "0% 50%" }, { scale: 1, duration: .5, ease: "back.out(2.2)" }, c.t + .25);
   });
