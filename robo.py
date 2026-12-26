@@ -383,12 +383,18 @@ def sem_enfeite(t):
     return re.sub(r"^[^\w]+", "", junto(t))
 
 
+def sem_codigo(t):
+    """Com o vídeo "Sob revisão", o Studio mostra o emoji como código (\\ud83c\\udfae): volta para o emoji."""
+    t = re.sub(r"\\u([0-9a-fA-F]{4})", lambda m: chr(int(m.group(1), 16)), t or "")
+    return t.encode("utf-16", "surrogatepass").decode("utf-16", "replace")
+
+
 def tt_itens(ff):
     """[(link, legenda)] da lista de publicações do Studio, do mais novo para o mais velho."""
     itens = {}
     try:
         for a in ff.todos('a[href*="/video/"]'):
-            h, t = a.attr("href") or "", junto(a.texto())
+            h, t = a.attr("href") or "", junto(sem_codigo(a.texto()))
             h = h if h.startswith("http") else "https://www.tiktok.com" + h
             if len(t) > len(itens.get(h, "")) or h not in itens:
                 itens[h] = t
