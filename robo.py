@@ -389,6 +389,18 @@ def sem_codigo(t):
     return t.encode("utf-16", "surrogatepass").decode("utf-16", "replace")
 
 
+# Vídeo sem legenda não tem link na lista: o id sai dos dados que a própria página guarda em cada linha.
+JS_SEM_LEGENDA = r"""
+return JSON.stringify([...document.querySelectorAll('[data-tt="components_PostInfoCell_TUXText"]')].map(r => {
+  let f = r[Object.keys(r).find(x => x.startsWith('__reactFiber'))];
+  for (let n = 0; f && n < 25; n++, f = f.return) {
+    const i = f.memoizedProps && f.memoizedProps.item;
+    if (i && /^\d{15,22}$/.test(String(i.item_id))) return r.closest('a') ? null : String(i.item_id);
+  }
+  return null;
+}).filter(Boolean))"""
+
+
 def tt_itens(ff):
     """[(link, legenda)] da lista de publicações do Studio, do mais novo para o mais velho."""
     itens = {}
@@ -398,6 +410,11 @@ def tt_itens(ff):
             h = h if h.startswith("http") else "https://www.tiktok.com" + h
             if len(t) > len(itens.get(h, "")) or h not in itens:
                 itens[h] = t
+        perfil = next((h.split("/video/")[0] for h in itens), "https://www.tiktok.com/@checkpoint.fatos")
+        com_link = {h.split("/video/")[1].split("?")[0] for h in itens}
+        for vid in json.loads(ff.js(JS_SEM_LEGENDA) or "[]"):
+            if vid not in com_link:
+                itens[f"{perfil}/video/{vid}"] = ""
     except ErroSite:   # a página trocou no meio da leitura
         return []
     return list(itens.items())

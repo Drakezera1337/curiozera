@@ -214,15 +214,15 @@ def apagar_video(nome):
             raise
 
 
-def link_no_ar(url, espera_max=600):
-    """O GitHub Pages demora um pouco para publicar: espera o link responder."""
+def link_no_ar(url, espera_max=600, tamanho=None):
+    """O GitHub Pages demora um pouco para publicar: espera o link responder (com o arquivo novo, se já havia um)."""
     fim = time.time() + espera_max
     while time.time() < fim:
         try:
             req = urllib.request.Request(url + f"?t={int(time.time())}", method="HEAD",
                                          headers={"User-Agent": "Curiozera"})
             with urllib.request.urlopen(req, timeout=30) as r:
-                if r.status == 200:
+                if r.status == 200 and (tamanho is None or r.headers.get("Content-Length") == str(tamanho)):
                     return True
         except (urllib.error.URLError, OSError):
             pass
@@ -431,7 +431,7 @@ def gerar_do_dia(data, evitar=()):
             mp4 = gerar_item(item, numero, data, semente=int(data.replace("-", "")))
         registrar(data, status="subindo", mp4=mp4)
         url = subir_video(mp4, data)
-        if not link_no_ar(url):
+        if not link_no_ar(url, tamanho=os.path.getsize(mp4)):
             raise RuntimeError("o GitHub Pages nao publicou o video em 10 min")
         registrar(data, status="aguardando", video=url, gerado_em=time.time())
         avisar("🎮 Curiosidade de " + ("hoje" if data == hoje() else "amanhã") + " pronta", f"#{numero} · {sem_marca(item['gancho'])}\nToque para ver e aprovar.",
